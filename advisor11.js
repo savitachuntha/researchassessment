@@ -17,13 +17,13 @@ function fixesFor0(L,t){const R=L.P.R,bud=AV.budget*1e6,out=[],add=(dim,st,cur,r
     if(L.P.her)add('Regulatory','CONDITIONAL','heritage area (Z2)','height set by the conservation control','','Confirm the parcel height limit with the Fine Arts Department')}
   // budget
   if(t.inv){const K=t.K||t.cl.kmin,lo=t.inv[0],hi=t.inv[1],pk=lo/Math.max(1,K),nb=Math.floor(bud/pk);
-    if(d.bud==='FAIL')add('Budget','FAIL',Bbn(bud),`≥ ${Bbn(lo)} (low-cost case, ${K} rooms)`,Bbn(lo-bud),nb>=t.cl.kmin?`Raise the budget by ${Bm(lo-bud)}, or cut to ≤ ${nb} rooms`:`Raise the budget by ${Bm(lo-bud)}; below ${t.cl.kmin} rooms this class is not viable`);
+    if(d.bud==='FAIL')add('Budget','FAIL',Bbn(bud),`≥ ${Bbn(lo)} (low-cost case, ${K} rooms)`,Bbn(lo-bud),`Raise the budget by ${Bm(lo-bud)} to reach the minimum investment ${Bm(lo)}`);
     else if(d.bud==='CONDITIONAL')add('Budget','CONDITIONAL',Bbn(bud),`${Bbn(lo)}–${Bbn(hi)} (low–high cost)`,`${Bm(hi-bud)} on the high case`,`Add ${Bm(hi-bud)} contingency, or hold the low-cost specification`)}
   else if(d.bud==='FAIL'){add('Budget','FAIL',Bbn(bud),'minimum viable scheme cost','',t.why)}
   // market
   if(t.mkt&&(d.mkt==='CONDITIONAL'||d.mkt==='FAIL')){const M=t.mkt,zs_=zonesFor(t.cl).filter(z=>z!==AV.zone),alt=L.tests.filter(x=>x!==t&&x.dim&&x.dim.mkt==='PASS'&&x.res!=='FAIL').sort((a,b)=>riskScore(b)-riskScore(a))[0];
-    add('Market',d.mkt,`${M.zonePriced} priced ${t.cl.m} hotel${M.zonePriced===1?'':'s'} in ${AV.zone}; benchmark: ${M.sc}`,`≥ 3 priced same-class comparables in ${AV.zone}`,M.zonePriced<3?`${3-M.zonePriced} comparable${3-M.zonePriced===1?'':'s'}`:'',
-      [alt?`Class with in-zone evidence: ${alt.cl.n}`:null,zs_.length?`Zones with ≥ 3 priced ${t.cl.m} hotels: ${zs_.join(', ')}`:null,'Or commission a market study to price this class'].filter(Boolean).join(' · '))}
+    add('Market',d.mkt,(M.why&&M.why.length?M.why.join('; '):`${t.cl.m} in ${AV.zone}`),'At most one weak market signal (demand, positioning, supply gap, future supply)','',
+      [alt?`Class with stronger market signals: ${alt.cl.n}`:null,M.conf&&(M.conf.lvl==='Limited'||M.conf.lvl==='Low')?`Data confidence is ${M.conf.lvl.toLowerCase()} — verify ADR evidence`:null,'Review the zone pipeline and demand, or commission a market study'].filter(Boolean).join(' · '))}
   // payback screen (financial, shown because it can make the overall result conditional)
   if(t.ops&&t.inv&&(t.pbMid==null||t.pbMid>20)){const mid=(t.inv[0]+t.inv[1])/2,B=t.ops.S.base;let e=B.ebitda,lo_=0,hi_=mid;for(let i=0;i<40;i++){const m=(lo_+hi_)/2;(payback(mid,m)??99)>20?lo_=m:hi_=m}const need=hi_;
     let a0=B.adr,a1=B.adr*3;for(let i=0;i<40;i++){const m=(a0+a1)/2;CF(t,B.occ,m).cf<need?a0=m:a1=m}let c0=0,c1=mid;for(let i=0;i<40;i++){const m=(c0+c1)/2;(payback(m,e)??99)>20?c1=m:c0=m}

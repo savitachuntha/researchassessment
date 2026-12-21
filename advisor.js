@@ -8,13 +8,13 @@ const ROADW={none:0,lt6:4,'6-10':8,'10-18':12,ge18:20}; // representative width 
 /* cost: construction ฿/m² (preliminary illustrative assumption, user-supplied) · key: development cost per key ฿M (cross-check only) ·
    ffe: FF&E + OS&E ฿M/key · gpk: GFA per key m² · kmin: minimum viable keys · fb/oth: % of room revenue · gopm: base GOP margin % — all assumptions */
 const CL7=[
- {id:'eco',n:'Economy',m:'Economy',cost:[18000,25000],key:[1.2,2],ffe:[.25,.35],gpk:[35,45],kmin:80,fb:5,oth:3,gopm:42,mix:[95,5,0],arc:'3'},
- {id:'mid',n:'Midscale',m:'Midscale',cost:[25000,35000],key:[2,4],ffe:[.35,.5],gpk:[45,55],kmin:80,fb:10,oth:4,gopm:40,mix:[90,10,0],arc:'3'},
- {id:'umid',n:'Upper Midscale',m:'Upper Midscale',cost:[30000,45000],key:[3,5],ffe:[.45,.65],gpk:[55,65],kmin:80,fb:15,oth:5,gopm:38,mix:[80,17,3],arc:'3'},
- {id:'ups',n:'Upscale',m:'Upscale',cost:[35000,50000],key:[4,6],ffe:[.6,.9],gpk:[65,80],kmin:60,fb:25,oth:7,gopm:35,mix:[70,22,8],arc:'45'},
- {id:'uu',n:'Upper Upscale',m:'Upper Upscale',cost:[50000,70000],key:[6,10],ffe:[.9,1.3],gpk:[85,110],kmin:100,fb:40,oth:10,gopm:32,mix:[65,25,10],arc:'45'},
- {id:'lux',n:'Luxury',m:'Luxury',cost:[70000,100000],key:[10,18],ffe:[1.3,2],gpk:[120,160],kmin:40,fb:45,oth:12,gopm:30,mix:[55,25,20],arc:'5'},
- {id:'ulx',n:'Ultra-Luxury',m:'Luxury',ultra:1,cost:[100000,150000],key:[18,30],ffe:[2,3],gpk:[180,250],kmin:15,fb:50,oth:15,gopm:28,mix:[40,25,35],arc:'5'}];
+ {id:'eco',n:'Economy',m:'Economy',cost:[25000,35000],key:[1.2,2],ffe:[.25,.35],gpk:[35,45],kmin:80,fb:5,oth:3,gopm:42,mix:[95,5,0],arc:'3'},
+ {id:'mid',n:'Midscale',m:'Midscale',cost:[35000,45000],key:[2,4],ffe:[.35,.5],gpk:[45,55],kmin:80,fb:10,oth:4,gopm:40,mix:[90,10,0],arc:'3'},
+ {id:'umid',n:'Upper Midscale',m:'Upper Midscale',cost:[40000,50000],key:[3,5],ffe:[.45,.65],gpk:[55,65],kmin:80,fb:15,oth:5,gopm:38,mix:[80,17,3],arc:'3'},
+ {id:'ups',n:'Upscale',m:'Upscale',cost:[50000,60000],key:[4,6],ffe:[.6,.9],gpk:[65,80],kmin:60,fb:25,oth:7,gopm:35,mix:[70,22,8],arc:'45'},
+ {id:'uu',n:'Upper Upscale',m:'Upper Upscale',cost:[55000,70000],key:[6,10],ffe:[.9,1.3],gpk:[85,110],kmin:100,fb:40,oth:10,gopm:32,mix:[65,25,10],arc:'45'},
+ {id:'lux',n:'Luxury',m:'Luxury',cost:[70000,90000],key:[10,18],ffe:[1.3,2],gpk:[120,160],kmin:40,fb:45,oth:12,gopm:30,mix:[55,25,20],arc:'5'},
+ {id:'ulx',n:'Ultra-Luxury',m:'Luxury',ultra:1,cost:[90000,120000],key:[18,30],ffe:[2,3],gpk:[180,250],kmin:15,fb:50,oth:15,gopm:28,mix:[40,25,35],arc:'5'}];
 /* Arcadis Construction Cost Handbook (Philippines 2026), "Construction costs for selected Asian cities", Bangkok, Q4 2025, USD/m² CFA,
    incl. preliminaries, excl. contingencies; USD 1 = THB 32.34 */
 const ARC={'3':[1299,1392],'45':[1701,2010],'5':[2165,2474]},ARCFX=32.34,ARCURL='https://www.arcadis.com/contentassets/96e3f22ddba143c7a736a193347a97c2/arcadis-philippines-cost-handbook-2026.pdf';
@@ -113,15 +113,29 @@ function physical(){
 }
 /* ---------- market & ADR ---------- */
 function compsADR(z,cl){
-  const ex=exist(HS).filter(h=>h.adr!=null),zi=ZONES.indexOf(z);
-  const pick=f=>ex.filter(f);let sc='zone',c;
-  const inCls=h=>cl.ultra?h.mclass==='Luxury':h.mclass===cl.m;
-  c=pick(h=>h.zone===z&&inCls(h));
-  if(c.length<3){c=pick(h=>Math.abs(ZONES.indexOf(h.zone)-zi)<=1&&inCls(h));sc='zone + neighbouring zones'}
-  if(c.length<3){c=pick(inCls);sc='all four riverside zones'}
-  if(cl.ultra){const p=median(ex.filter(h=>h.mclass==='Luxury').map(h=>h.adr));c=pick(h=>h.mclass==='Luxury'&&h.adr>=p);sc='upper-half Luxury hotels, all zones (no Ultra-Luxury class in the data)'}
-  const a=c.map(h=>h.adr).sort((x,y)=>x-y);
-  return{c,sc,n:a.length,p25:quant(a,.25),med:median(a),p75:quant(a,.75),avg:mean(a),min:a[0],max:a[a.length-1],pub:nn(c.map(h=>h.price))};
+  /* Same-zone evidence only. Direct = same class in the zone. With no direct hotel, the nearest class present in the SAME zone is
+     scaled to the target class by the ratio of citywide class-median ADRs (a class price relationship, not a competitor set). */
+  const ex=exist(HS).filter(h=>h.adr!=null&&h.id!==39),inCls=h=>cl.ultra?false:h.mclass===cl.m,ci=cl.ultra?-.5:CLASSES.indexOf(cl.m);
+  const med=c=>median(ex.filter(h=>h.mclass===c).map(h=>h.adr));
+  let c=ex.filter(h=>h.zone===z&&inCls(h)),sc='zone',adjF=null,srcCls=null,direct=c.length;
+  if(!c.length){
+    const here=ex.filter(h=>h.zone===z);
+    if(here.length){
+      const cls=[...new Set(here.map(h=>h.mclass))].sort((x,y)=>Math.abs(CLASSES.indexOf(x)-ci)-Math.abs(CLASSES.indexOf(y)-ci)||CLASSES.indexOf(x)-CLASSES.indexOf(y));srcCls=cls[0];
+      const tgt=cl.ultra?median(ex.filter(h=>h.mclass==='Luxury'&&h.adr>=median(ex.filter(x=>x.mclass==='Luxury').map(x=>x.adr))).map(h=>h.adr)):med(cl.m),src=med(srcCls);adjF=tgt/src;
+      c=here.filter(h=>h.mclass===srcCls).map(h=>Object.assign({},h,{adr_raw:h.adr,adjF,adr:Math.round(h.adr*adjF/100)*100,adj:true}));sc='same zone · class-adjusted proxy'}
+  }
+  const a=c.map(h=>h.adr).sort((x,y)=>x-y),n=a.length,avg=n?mean(a):null;
+  /* data-quality score (0-100): coverage 40 · evidence type 30 · dispersion 20 · class match 10 */
+  const covP=sc==='zone'?Math.min(n,5)/5*40:Math.min(n,3)/3*15,evW=h=>{const k=typeof adrKindOf==='function'?adrKindOf(h):'Estimated';return k==='Reported'?1:k==='Implied'?.6:.5},evP=n?mean(c.map(evW))*30:0,
+    cv=n>1?Math.sqrt(mean(a.map(v=>(v-avg)**2)))/avg:null,dsP=cv==null?0:20*Math.min(1,Math.max(0,(.6-cv)/.4)),mtP=sc==='zone'?10:0,score=Math.min(sc==='zone'?100:45,Math.round(covP+evP+dsP+mtP)),
+    lvl=score>=70?'High':score>=50?'Adequate':score>=30?'Limited':'Low';
+  const q={score,lvl,parts:{coverage:Math.round(covP),evidence:Math.round(evP),dispersion:Math.round(dsP),match:mtP},cv,direct,proxy:sc!=='zone'};
+  /* fewer than 3 hotels: percentiles of 1-2 values cannot show a spread, so Low / High use the workbook's own downside / upside ADR of the same hotels (scaled by the class factor in proxy mode) */
+  let p25=quant(a,.25),p75=quant(a,.75),mn=a[0],mx=a[n-1],spreadSrc='percentiles of the comparable ADRs';
+  if(n&&n<3){const f=h=>h.adj?h.adjF:1,lo=c.map(h=>(h.adr_down!=null?h.adr_down*f(h):h.adr)),hi=c.map(h=>(h.adr_up!=null?h.adr_up*f(h):h.adr));
+    if(lo.some((v,i)=>v<c[i].adr-1)||hi.some((v,i)=>v>c[i].adr+1)){p25=Math.min(median(lo),median(a));p75=Math.max(median(hi),median(a));mn=Math.min(mn,p25);mx=Math.max(mx,p75);spreadSrc='the workbook downside / upside ADR of these hotels (too few hotels for percentiles)'}}
+  return{c,sc,n,q,adjF,srcCls,spreadSrc,p25,med:median(a),p75,avg,min:mn,max:mx,pub:nn(c.map(h=>h.price))};
 }
 /* ---------- investment, operations, payback ---------- */
 function invest(cl,K,lvl,tower){ // lvl 0 low, 1 high, .5 mid
@@ -145,20 +159,22 @@ function testClass(cl,P){
   const minCost=invest(cl,cl.kmin,0,tower).tot;
   if(P.fail){out.res='FAIL';out.why='No buildable envelope after riverside setbacks.';return out}
   if(kPhysHi<cl.kmin){out.res='FAIL';out.why=`Site holds about ${fmt(Math.max(0,kPhysHi))} keys; this class needs ≥ ${cl.kmin}.`;out.kRange=[Math.max(0,kPhysLo),Math.max(0,kPhysHi)];out.inv=[invest(cl,Math.max(1,kPhysHi),0,tower).tot,invest(cl,Math.max(1,kPhysHi),1,tower).tot];return out}
-  if(AV.budget*1e6<minCost){out.res='FAIL';out.short=minCost-AV.budget*1e6;out.why=`Budget is ${Bbn(out.short)} short of the minimum ${cl.kmin}-key scheme.`;out.kRange=[cl.kmin,Math.min(kPhysHi,kMkt)];out.inv=[minCost,invest(cl,cl.kmin,1,tower).tot];return out}
   const kc=KCAP();if(kc<cl.kmin){out.res='FAIL';out.why=`Parking: ${cl.kmin} keys need ${parkReq(cl.kmin)} spaces; car parks of 15+ spaces need a public road ≥ 6 m (BMA cl. 90), so this site allows at most ${kc} rooms.`;out.kRange=null;return out}
-  let K=Math.min(Math.round((Math.max(kPhysLo,cl.kmin)+kPhysHi)/2),kMkt,Math.max(Kb,cl.kmin),kc);K=Math.max(cl.kmin,Math.min(K,kPhysHi,kc));
+  /* scale is optimised to the budget: the largest scheme whose HIGH-case cost the budget funds (full PASS); only if even the minimum scheme needs the low/mid case is the budget stretched */
+  const BB=AV.budget*1e6,hiAt=k=>invest(cl,k,1,tower).tot;let KbHi=Math.floor(BB/hiAt(1));while(KbHi>0&&hiAt(KbHi)>BB)KbHi--;while(hiAt(KbHi+1)<=BB&&KbHi<2000)KbHi++;const Kfund=Infinity;/* scale and investment range are locked before the budget is applied: the budget never reduces keys, GFA or cost */
+  const Kcap=Math.max(cl.kmin,Math.min(Math.min(Math.round((Math.max(kPhysLo,cl.kmin)+kPhysHi)/2),kMkt,kc),kPhysHi,kc));out.Kcap=Kcap;
+  let K=Math.min(Math.round((Math.max(kPhysLo,cl.kmin)+kPhysHi)/2),kMkt,Kfund,kc);K=Math.max(cl.kmin,Math.min(K,kPhysHi,kc));
+  if(typeof KOVR!=='undefined'&&KOVR&&KOVR[cl.id]!=null)K=Math.max(cl.kmin,Math.min(KOVR[cl.id],Kcap));
   out.K=K;out.kRange=[Math.max(cl.kmin,Math.round(K*.9)),K];
   const iv=[invest(cl,K,0,tower),invest(cl,K,1,tower)];out.iv=iv;out.inv=[iv[0].tot,iv[1].tot];
   out.ops=ops(cl,K,adr);const e=out.ops.S.base.ebitda;out.yield=e/((iv[0].tot+iv[1].tot)/2);out.pb=[payback(iv[0].tot,e),payback(iv[1].tot,e)];out.pbMid=payback((iv[0].tot+iv[1].tot)/2,e);
   const conds=[];
-  if(adr.n<3){out.res='FAIL';out.why='Too few priced comparables to set an ADR.';return out}
+  if(adr.n<1){out.res='FAIL';out.why='No priced comparables anywhere: an ADR cannot be set.';return out}
   if(!(e>0)){out.res='FAIL';out.why='Base case does not cover operating costs, fees and reserves.';return out}
-  if(AV.budget*1e6<iv[1].tot){conds.push(`budget covers only the lower cost case (high case ${Bbn(iv[1].tot)})`);out.short=iv[1].tot-AV.budget*1e6}
+  if(AV.budget*1e6<Math.ceil(iv[1].tot/1e6-1e-9)*1e6){conds.push(`budget covers only the lower cost case (high case ${Bbn(iv[1].tot)})`);out.short=Math.ceil(iv[1].tot/1e6-1e-9)*1e6-AV.budget*1e6}
   if(R.none)conds.push('needs legal road access (servitude) — unverified');
   if(P.her)conds.push('heritage height control to verify');
   if(out.pbMid==null||out.pbMid>20)conds.push('payback beyond 20 years at mid-range cost');
-  if(adr.sc!=='zone')conds.push('ADR benchmark drawn beyond the zone');
   if(conds.length){out.res='CONDITIONAL';out.why=conds[0].charAt(0).toUpperCase()+conds[0].slice(1)+'.';out.conds=conds}else out.why='Fits the site, budget and market.';
   return out;
 }
@@ -206,8 +222,8 @@ let LAST=null;
 function runAdvisor(){
   const P=physical(),sel=AV.cls.has('open')?CL7:CL7.filter(c=>AV.cls.has(c.id));
   const tests=CL7.map(c=>testClass(c,P)),selT=tests.filter(t=>sel.includes(t.cl));
-  const rank=a=>a.filter(t=>t.res!=='FAIL').sort((x,y)=>(x.res==='PASS'?0:1)-(y.res==='PASS'?0:1)||riskScore(y)-riskScore(x));
-  let best=rank(selT)[0],alt=null;if(!best){alt=rank(tests)[0];}
+  const fnd=t=>!!(t.inv&&AV.budget*1e6>=Math.ceil(t.inv[1]/1e6-1e-9)*1e6),rank=a=>a.filter(t=>t.res!=='FAIL').sort((x,y)=>(x.res==='PASS'?0:1)-(y.res==='PASS'?0:1)||(fnd(x)?0:1)-(fnd(y)?0:1)||riskScore(y)-riskScore(x));
+  let best=rank(selT)[0],alt=null;if(typeof FORCEBEST!=='undefined'&&FORCEBEST){const f=selT.find(t=>t.cl.id===FORCEBEST&&t.res!=='FAIL');if(f)best=f}if(!best){alt=rank(tests)[0];}
   const T=best||alt;let con=null,prog=null,fac=null,rv=null;
   if(T){con=pickConcept(T,P);prog=avProgramme(T,con);fac=facilities(T,con,P);rv=riverView(P,T)}
   LAST={P,tests,selT,best,alt,T,con,prog,fac,rv};return LAST;

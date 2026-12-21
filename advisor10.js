@@ -1,5 +1,6 @@
 'use strict';
 /* ===== Market-suitability status from market evidence only =====
+   (superseded by advisor21: market status = demand, positioning, supply gap, future supply; data confidence is separate)
    PASS  ≥ 3 same-class priced comparables in the selected zone, no large same-class pipeline
    COND  ADR benchmark drawn beyond the zone or from a proxy class; or identified same-class pipeline ≥ 25% of existing same-class keys in the zone
    FAIL  < 3 priced comparables anywhere; or base-case ADR × occupancy cannot cover operating costs, fees and reserves
@@ -29,7 +30,7 @@ const _tCls10=tCls;tCls=function(L){let h=_tCls10(L);(AV.cls.has('open')?L.tests
 /* expanded classification view: market evidence per class */
 const _xCls=XEXP.dCls;XEXP.dCls=L=>{const rows=(AV.cls.has('open')?L.tests:L.selT).filter(t=>t.mkt);
   return _xCls(L)+(rows.length?`<h4>Market suitability — evidence</h4>${tbl(['Class','Priced comparables','Benchmark scope','ADR P25 · median · P75',`Same-class hotels in ${AV.zone}`,'Pipeline keys','Market','Why'],rows.map(t=>{const M=t.mkt;return[t.cl.n,M.n,esc(M.sc),`฿${fmt(r100(M.p25))} · ${fmt(r100(M.med))} · ${fmt(r100(M.p75))}`,`${M.zoneHotels} (${M.zonePriced} priced, ${fmt(M.exK)} keys)`,M.pK?fmt(M.pK):'—',dimDot(M.st),esc(M.why.join('; '))]}),[1,5])}
-  <p class="avnote">Market status uses market evidence only: PASS needs ≥ 3 same-class priced comparables in ${AV.zone} and same-class pipeline below ${pct(PIPE_SHARE)} of existing keys; benchmarks drawn from other zones or a proxy class, or a large pipeline, give CONDITIONAL; fewer than 3 comparables anywhere, or a base case that cannot cover operating costs, gives FAIL. Payback and budget are assessed separately.</p>`:'')};
+  <p class="avnote">Market status weighs demand, competitive positioning, supply gaps and future supply (pipeline ≥ ${pct(PIPE_SHARE)} of existing same-class keys is a weak signal); it is not decided by the comparable count. Data confidence (a data-quality score covering coverage, evidence type, spread and class match, for same-zone hotels only) is shown separately. FAIL only if no ADR can be set or the base case cannot cover operating costs. Payback and budget are assessed separately.</p>`:'')};
 /* ===== compact site plan & section cards: clean true-scale diagram + key figures ===== */
 function planMini(P){const E=P.hi,W=E.W,Dp=E.Dp,R=P.R,s=Math.min(300/Dp,140/W),ox=26,oy=8,X=m=>ox+m*s,Y=m=>oy+m*s,pw=Dp*s,ph=W*s,rw=R.none?0:Math.max(10,R.w*s*.9);
   let g=`<rect x="4" y="${oy}" width="${ox-10}" height="${ph}" fill="#A9C1D9" rx="2"/><rect x="${ox}" y="${oy}" width="${pw}" height="${ph}" fill="#EEEAE1" stroke="#9AA3B2" stroke-width="1.2"/><rect x="${ox}" y="${oy}" width="${6*s}" height="${ph}" fill="#E9B8B0"/>`;

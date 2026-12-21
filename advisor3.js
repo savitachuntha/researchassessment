@@ -52,10 +52,10 @@ const _runAdv=runAdvisor;
 runAdvisor=function(){
   const L=_runAdv(),T=L.T;if(!T)return L;
   const F=facProgramme(L);L.fp=F;const P=L.P,tower=massFor(P.hi,F.gm).bl.some(b=>b.kind==='tower');
-  T.iv=[investG(T.cl,T.K,F.gm,0,tower),investG(T.cl,T.K,F.gm,1,tower)];T.inv=[T.iv[0].tot,T.iv[1].tot];
+  T.iv=[investG(T.cl,T.K,F.gm,0,tower),investG(T.cl,T.K,F.gm,1,tower)];T.inv=[T.iv[0].tot,Math.ceil(T.iv[1].tot/1e6-1e-9)*1e6];
   const e=T.ops.S.base.ebitda;T.pb=[payback(T.inv[0],e),payback(T.inv[1],e)];T.pbMid=payback((T.inv[0]+T.inv[1])/2,e);T.short=Math.max(0,T.inv[1]-AV.budget*1e6);
   const c=(T.conds||[]).filter(x=>!/^budget covers|^payback/.test(x));
-  if(AV.budget*1e6<T.inv[0]){T.res='FAIL';T.why=`Facility programme costs ${Bbn(T.inv[0]-AV.budget*1e6)} more than the budget.`;T.short=T.inv[0]-AV.budget*1e6}
+  if(AV.budget*1e6<T.inv[0]){T.res='FAIL';T.why=`Budget ${Bbn(AV.budget*1e6)} is below the minimum investment ${Bbn(T.inv[0])} for the proposed ${T.K} keys — Budget Feasibility FAIL; keys, GFA and costs are not reduced to fit.`;T.short=T.inv[0]-AV.budget*1e6}
   else{if(AV.budget*1e6<T.inv[1])c.unshift(`budget covers only the lower cost case (high case ${Bbn(T.inv[1])})`);if(T.pbMid==null||T.pbMid>20)c.push('payback beyond 20 years at mid-range cost');if(!F.fit)c.push('programme exceeds the achievable floor area');
    T.conds=c;T.res=c.length?'CONDITIONAL':'PASS';T.why=c.length?c[0].charAt(0).toUpperCase()+c[0].slice(1)+'.':'Fits the site, budget and market.'}
   return L;
@@ -70,7 +70,7 @@ function x1(L){const T=L.T,P=L.P;
   const O=T.ops,B=O.S.base,res=L.alt?'CONDITIONAL':T.res;
   return sh(1,'Executive recommendation')+`<div class="avhero"><div><small>Development verdict</small><b>${VERD[res][2]}</b><p>${T.cl.n} · ${L.con.c.n} · ${L.con.segs.slice(0,2).map(s=>s.g).join(' + ')}</p></div>${vb(res)}</div>
   ${kp([[rg(T.kRange[0],T.kRange[1]),'Keys'],[rgB(T.inv[0],T.inv[1]),'Investment','excl. land'],[`฿${fmt(O.S.cons.adr)}–${fmt(O.S.opt.adr)}`,'ADR range'],[`${AS.occ[0]}–${AS.occ[2]}%`,'Occupancy'],[`${Bm(O.S.cons.tot)}–${Bm(O.S.opt.tot).replace('฿','')}`,'Annual revenue'],[pct(B.m),'GOP margin','base'],[fmt(O.beOcc(B.adr)*100,0)+'%','Break-even occupancy'],[T.pb[0]==null?'n/a':rg(T.pb[0],T.pb[1]??T.pb[0],v=>fmt(v,0))+' yrs','Payback']])}
-  ${ins([`<b>Site:</b> ${fmt(Math.round(P.gHi/100)*100)} m² buildable · ${P.constraint}`,`<b>Market:</b> ${T.adr.n} comparables at ฿${fmt(r100(T.adr.p25))}–${fmt(r100(T.adr.p75))}`,`<b>Opportunity:</b> ${esc(String(D.zoneProfile['Hotel opportunity'][AV.zone]).split(/[.;]/)[0])}${L.fp&&L.fp.gap.under.length?` · underserved: ${L.fp.gap.under.slice(0,2).join(', ').toLowerCase()}`:''}`])}`;
+  ${ins([`<b>Site:</b> ${fmt(Math.round(P.gHi/100)*100)} m² buildable · ${P.constraint}`,`<b>Market:</b> ${T.adr.n} comparables at ฿${fmt(r100(T.adr.p25))}–${fmt(r100(T.adr.p75))}`,`<b>Zone research note:</b> ${esc(String(D.zoneProfile['Hotel opportunity'][AV.zone]).split(/[.;]/)[0])}${L.fp&&L.fp.gap.under.length?` · underserved: ${L.fp.gap.under.slice(0,2).join(', ').toLowerCase()}`:''}`])}`;
 }
 /* ---------- 03 competition ---------- */
 function clsDist(z){const hz=HS.filter(h=>h.zone===z),all=HS,rows=CLASSES.map(c=>({c,z:hz.filter(h=>h.mclass===c).length/Math.max(1,hz.length),a:all.filter(h=>h.mclass===c).length/all.length}));
@@ -123,11 +123,22 @@ function cumSVG(T){const inv=(T.inv[0]+T.inv[1])/2,N=25,W=460,H=220,r=[AS.ramp[0
   return `<svg viewBox="0 0 ${W} ${H}" class="avsvg" role="img" aria-label="Cumulative cash flow"><line x1="40" x2="${W-16}" y1="${Y(0)}" y2="${Y(0)}" stroke="#8A7F66"/>${ser.map((a,i)=>`<polyline points="${a.map((v,y)=>`${X(y)},${Y(v)}`).join(' ')}" fill="none" stroke="${cl[i]}" stroke-width="${i===1?2.5:1.5}"/>`).join('')}
   ${[0,5,10,15,20,25].map(y=>`<text x="${X(y)}" y="${H-8}" class="t" text-anchor="middle">yr ${y}</text>`).join('')}<text x="36" y="${Y(-inv)+4}" class="t" text-anchor="end">−${fmt(inv/1e9,2)}bn</text><text x="36" y="${Y(0)+4}" class="t" text-anchor="end">0</text></svg>
   <div class="avleg"><span><i style="background:#B03A2E"></i>conservative</span><span><i style="background:#14213D"></i>base</span><span><i style="background:#2F6B4F"></i>optimistic</span><span>mid-range investment, undiscounted, excl. land</span></div>`}
+function costRows(T){const iv=T.iv,cl=T.cl,K=T.K,B=v=>'฿'+fmt(Math.round(v/1e6))+'M',pm=iv[0].cfa*cl.cost[0],prem=iv[0].hard/pm-1,soft=AS.fees+AS.cont+AS.pre+AS.oth;
+  return [['Gross floor area (GFA)',`${fmt(K)} keys × ${(cl.gpk[0]+cl.gpk[1])/2} m²/key`,fmt(iv[0].gfa)+' m²',fmt(iv[1].gfa)+' m²'],
+  ['Construction floor area (CFA)',`GFA × ${AS.cfa}`,fmt(iv[0].cfa)+' m²',fmt(iv[1].cfa)+' m²'],
+  ['Construction rate',`Indicative ${cl.n} range, excl. land, FF&E and fees`,'฿'+fmt(cl.cost[0])+'/m²','฿'+fmt(cl.cost[1])+'/m²'],
+  ['Construction cost',`CFA × rate × (1 + ${fmt(prem*100,0)}% waterfront${prem*100>AS.wf+.5?' / high-rise':''} premium)`,B(iv[0].hard),B(iv[1].hard)],
+  ['Fees, contingency, pre-opening, other',`${AS.fees}% + ${AS.cont}% + ${AS.pre}% + ${AS.oth}% = ${soft}% of construction cost`,B(iv[0].soft),B(iv[1].soft)],
+  ['FF&E and OS&E',`${fmt(K)} keys × ฿${cl.ffe[0]}–${cl.ffe[1]}M/key (not in the construction rate)`,B(iv[0].ffe),B(iv[1].ffe)],
+  ['Total development investment','Construction + fees etc. + FF&E; land excluded',B(iv[0].tot),B(iv[1].tot)],
+  ['Per key',`Total ÷ keys · cross-check: investor-supplied ฿${cl.key[0]}–${cl.key[1]}M per key — bottom-up is ${iv[1].tot/K/1e6>cl.key[1]*1.05?'above it (cost model is the more conservative)':iv[0].tot/K/1e6<cl.key[0]*.95?'below it':'within it'}`,'฿'+(iv[0].tot/K/1e6).toFixed(1)+'M','฿'+(iv[1].tot/K/1e6).toFixed(1)+'M']]}
+const COSTSRC='Sources: construction rates are the investor-supplied indicative ranges, cross-checked against Arcadis Construction Cost Handbook 2026 (Bangkok, Q4 2025); fees, contingency, premiums and FF&E are model assumptions. Each cost is counted once; no cost-per-key figure is added; land is excluded.';
+function costTblHTML(T){return `<h4>Investment build-up · excl. land</h4>${tbl(['Item','Formula / basis','Low case','High case'],costRows(T),[2,3])}<p class="avnote">${COSTSRC}</p>`}
 function x8(L){const T=L.T;if(!T)return sh(8,'Investment & break-even')+avConcl('Not applicable: no feasible development.');
   const O=T.ops,B=O.S.base,bud=AV.budget*1e6,gap=[bud-T.inv[1],bud-T.inv[0]],beRev=O.Fx/(1-O.v),m0=AS.mgmt[0]/100,m1=AS.mgmt[1]/100,rr=(AS.ffeRes+AS.tax)/100,cashRev=(1-m1)*O.Fx/((1-m1)*(1-O.v)-(m0+rr));
   const beO=[O.beOcc(O.S.opt.adr),O.beOcc(O.S.cons.adr)].map(v=>v*100),beA=[O.beAdr(O.S.opt.occ),O.beAdr(O.S.cons.occ)],pb=T.pb;
   const pbT=pb[0]==null?'not recovered':pb[1]==null?`${fmt(pb[0],0)}+ yrs`:rg(pb[0],pb[1],v=>fmt(v,0))+' yrs';
-  return sh(8,'Investment & break-even')+`<h4>Investment</h4>`+kp([[rgB(T.inv[0],T.inv[1]),'Development investment','excl. land'],[`฿${fmt(T.inv[0]/T.K/1e6,1)}–${fmt(T.inv[1]/T.K/1e6,1)}M`,'Per key',`benchmark ฿${T.cl.key[0]}–${T.cl.key[1]}M`],[Bbn(bud),'Budget'],[gap[0]>=0?'+'+Bbn(gap[0]):gap[1]>=0?`+${Bbn(gap[1])} / −${Bbn(-gap[0])}`:'−'+Bbn(-gap[1]),gap[0]>=0?'Surplus':gap[1]>=0?'Surplus (low) / shortfall (high)':'Shortfall']])+
+  return sh(8,'Investment & break-even')+`<h4>Investment</h4>`+kp([[rgB(T.inv[0],T.inv[1]),'Development investment','excl. land'],[`฿${fmt(T.inv[0]/T.K/1e6,1)}–${fmt(T.inv[1]/T.K/1e6,1)}M`,'Per key','excl. land'],[Bbn(bud),'Budget'],[gap[0]>=0?'+'+Bbn(gap[0]):gap[1]>=0?`+${Bbn(gap[1])} / −${Bbn(-gap[0])}`:'−'+Bbn(-gap[1]),gap[0]>=0?'Surplus':gap[1]>=0?'Surplus (low) / shortfall (high)':'Shortfall']])+
   `<h4>Operating break-even · GOP = 0</h4>`+kp([[Bm(O.Fx),'Fixed operating cost','per year'],[pct(O.v),'Variable cost','of revenue'],[`${fmt(beO[0],0)}–${fmt(beO[1],0)}%`,'Break-even occupancy'],[`฿${fmt(r100(beA[0]))}–${fmt(r100(beA[1]))}`,'Break-even ADR'],[Bm(beRev),'Break-even revenue','per year']])+
   `<h4>Investment recovery · cash flow after fees, FF&amp;E reserve, tax &amp; insurance</h4>`+kp([[Bm(cashRev),'Cash break-even revenue'],[Bm(B.ebitda),'Base cash flow','per year'],[pbT,'Payback range','base case, low–high cost'],[pct(B.ebitda/((T.inv[0]+T.inv[1])/2),1),'Cash yield','on mid investment']])+
   `<div class="avg2"><div><h4>Revenue vs operating cost</h4>${revCostSVG(T)}</div><div><h4>Scenario comparison</h4>${scenSVG(T)}</div></div>
@@ -148,7 +159,7 @@ initReport=function(){
 renderReport=function(){
   const mp=$('#avMap1');if(mp)$('#avpark').appendChild(mp); // keep the live Leaflet map while sections re-render
   const L=runAdvisor();
-  $('#avsum').innerHTML=`<b>${AV.zone} ${ZT[AV.zone]}</b> · ${fmt(AV.land)} m² · ${fmt(AV.front)} m frontage · FAR ${AS.far} · ${roadTxt()} · budget ${Bbn(AV.budget*1e6)}`;
+  $('#avsum').innerHTML=`<b>${AV.zone} ${ZT[AV.zone]}</b> · ${fmt(AV.land)} m² · ${fmt(AV.front)} m frontage · FAR ${AS.far} · ${roadTxt()} · budget ${budT()}`;
   $('#av1').innerHTML=x1(L);$('#av2').innerHTML=renum(sec1(L),2,'Location & market overview');$('#av3').innerHTML=x3(L);$('#av4').innerHTML=x4(L);$('#av5').innerHTML=x5(L);$('#av6').innerHTML=x6(L);
   $('#av7').innerHTML=L.T?renum(sec5(L),7,'Operating performance'):sh(7,'Operating performance')+avConcl('Not applicable.');$('#av8').innerHTML=x8(L);$('#av9').innerHTML=x9(L);
   $('#avMap1slot').appendChild($('#avMap1'));

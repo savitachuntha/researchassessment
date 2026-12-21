@@ -10,7 +10,7 @@ feasGate=function(L){const G=_feasGate7(L),P=L.P,R=P.R,E=P.hi,ver=AV.verified,it
   it.splice(i,1,river,bands);
   // FAR is a zoning input, not a modelled result: show it as its own unverified item; GFA passes on the legal envelope alone
   const g=it.find(x=>x.k==='Achievable GFA');const tfa=P.gHi*AS.cfa,xl=R.hr?(R.w>=18?Infinity:30000):10000;g.st=tfa>=xl?'FAIL':'PASS';
-  it.splice(it.indexOf(bands)+1,0,{g:2,k:'Plot ratio (FAR)',act:`${AS.far}`,v:`${AS.far}`,req:'parcel land-use zoning (BMA Comprehensive Plan 2556)',st:'INPUT',src:'User input — parcel zoning to confirm',big:`${AS.far}`,rq:'user input'});
+  it.splice(it.indexOf(bands)+1,0,{g:2,k:'Plot ratio (FAR)',act:`${AS.far}`,v:`${AS.far}`,req:'parcel land-use zoning (BMA Comprehensive Plan 2556)',st:'INPUT',src:'User input — parcel zoning to confirm',big:`${AS.far}`,rq:`${AV.farIn!=null?AV.farIn:AS.far}${AV.bonus?' + 20% bonus (conditional)':' · bonus not applied'}`});
   // short "required" text for the checklist
   const rs=roadSetback(R),rmx=regMaxOf(P);
   const rq={'Road setback':R.none?'≥ 3 m':`≥ ${fmt(Math.max(rs,E.tower?6:2),1)} m`,'Side setbacks':'2 / 3 / 6 m','Height limit':`≤ ${rmx===Infinity?'FAR':fmt(rmx,0)+' m'}`,'High-rise':'road ≥ 10 m · frontage ≥ 12 m'};
@@ -29,8 +29,7 @@ tGate=function(L){const G=L.gate,P=L.P,it=n=>G.items.filter(g=>g.g===n),bad=g=>g
   const sec=pot.filter(g=>g!==gfa&&g!==ht).map(g=>`<span class="${bad(g)?'bad':''}">${g.k==='Room floorplate'?'Floorplate':g.k} <b>${g.big}${g.k==='Parking'&&g.big!=='—'?' spaces':''}</b>${g.st!=='PASS'?ICO[g.st]:''}</span>`).join('');
   return `<div class="rg1"><div class="rgh">Site parameters</div><div class="sps">${site}</div></div>
   <div class="rg2"><div class="rgh">Development restrictions</div><ul class="rcl">${rows}</ul></div>
-  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.gHi/100)*100)} m²</b><small>Achievable GFA${P.gLo<P.gHi?` · low case ${fmt(Math.round(P.gLo/100)*100)}`:''}</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
-   <div class="farb"><span style="width:${(u*100).toFixed(1)}%"></span></div><small class="faru">${pct(u)} of the FAR ${AS.far} area (${fmt(P.theo)} m²) is buildable within the legal envelope</small>
+  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.gHi/100)*100)} m²</b><small>Achievable GFA</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
    <div class="psec">${sec}</div></div>
   ${G.st==='FAIL'?`<div class="gfail">✕ ${esc(L.limit)}</div>`:`<div class="gdd">${G.st==='PASS'?'<b>Preliminarily feasible</b> — all modelled requirements pass. ':''}${esc(G.dd)}</div>`}`};
 /* map hint: how to see hotel names */
