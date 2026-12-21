@@ -8,13 +8,14 @@ AV.heritage=AV.heritage||'unv';
 {const _p=physical;physical=function(){const P=_p();if(!P||P.z!=='Z2')return P;const m=AV.heritage||'unv',bind=P.hHi>16.01;P.herRaw=true;P.herMode=m;P.herBinds=bind;
   const off=m==='none'||(m==='unv'&&!bind);
   if(off){P.her=false;P.lo=P.hi;P.gLo=P.gHi;P.hLo=P.hHi;P.sLo=P.sHi;P.constraint=(P.constraint||'').replace(/ Inner-Rattanakosin heritage controls[^.]*\.[^.]*\)\./,'').replace(/ Inner-Rattanakosin heritage controls may cap height at 16 m \(verify the exact parcel\)\./,'')}
+  if(m==='yes'){P.hi=P.lo;P.hHi=P.hLo;P.sHi=P.sLo;P.gHi=Math.min(P.theo,P.lo.gfa);P.gLo=Math.min(P.gLo,P.gHi);P.envCap=Math.min(P.envCap??P.gHi,P.lo.gfa);P.constraint=(P.constraint||'')+' Confirmed heritage control: the scheme is capped at 16 m.'}
   return P}}
 function regWhy(L){const P=L.P,R=P.R,w=[];if(!P||P.fail)return w;
   if(R.none)w.push('No direct public road: legal vehicle access must be registered and the hotel stays under 23 m (BMA cl. 90).');
   else if(R.w<6&&R.w>=3.5)w.push(`Public road ${fmt(R.w,1)} m is under 6 m: rooms are capped so parking stays under 15 spaces (BMA cl. 90).`);
   if(P.z==='Z2'){
     if(P.her&&P.herMode==='yes')w.push(`Heritage control confirmed for this parcel: height capped at 16 m (${fmt(P.hLo,0)} m used); the exact limit still needs Fine Arts Department confirmation.`);
-    else if(P.her)w.push(`Heritage status is unverified and the unrestricted scheme is ${fmt(P.hHi,0)} m, above the 16 m heritage cap, so the result depends on that verification (a 16 m case of ${fmt(Math.round(P.gLo))} m² GFA is tested as the low case).`);
+    else if(P.her)w.push(`Heritage status is unverified and the unrestricted scheme is ${fmt(P.hHi,0)} m, above the 16 m heritage cap, so the result depends on that verification. A height-compliant alternative (16 m cap) is evaluated automatically below.`);
     else if(P.herMode==='none')w.push('Heritage control confirmed absent for this parcel: no heritage cap applied.');
     else w.push(`Due diligence only: heritage status is unverified, but the proposed scheme is ${fmt(P.hHi,0)} m, within the 16 m cap, so it does not change the regulatory result.`)}
   return w}
