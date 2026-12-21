@@ -9,7 +9,7 @@ feasGate=function(L){const G=_feasGate7(L),P=L.P,R=P.R,E=P.hi,ver=AV.verified,it
   const bands={g:2,k:'River height bands',act:'≤ 8 m (6–15 m) · ≤ 16 m (15–45 m)',v:'',req:'BMA riverbank control — coverage of this stretch',st:'ASSUMED',src:'BMA riverbank ordinance — assumed to cover this stretch',big:'8 / 16 m',rq:'assumed coverage'};
   it.splice(i,1,river,bands);
   // FAR is a zoning input, not a modelled result: show it as its own unverified item; GFA passes on the legal envelope alone
-  const g=it.find(x=>x.k==='Achievable GFA');const tfa=P.gHi*AS.cfa,xl=R.hr?(R.w>=18?Infinity:30000):10000;g.st=tfa>=xl?'FAIL':'PASS';
+  const g=it.find(x=>x.k==='Max FAR-permitted GFA');const tfa=P.gHi*AS.cfa,xl=R.hr?(R.w>=18?Infinity:30000):10000;g.st=tfa>=xl?'FAIL':'PASS';
   it.splice(it.indexOf(bands)+1,0,{g:2,k:'Plot ratio (FAR)',act:`${fmt(AS.far,2)}`,v:`${fmt(AS.far,2)}`,req:'parcel land-use zoning (BMA Comprehensive Plan 2556)',st:'INPUT',src:'User input — parcel zoning to confirm',big:`${fmt(AS.far,2)}`,rq:`${AV.farIn!=null?AV.farIn:AS.far}${AV.bonus?' + 20% bonus (conditional)':' · bonus not applied'}`});
   // short "required" text for the checklist
   const rs=roadSetback(R),rmx=regMaxOf(P);
@@ -25,11 +25,11 @@ tGate=function(L){const G=L.gate,P=L.P,it=n=>G.items.filter(g=>g.g===n),bad=g=>g
   const site=it(1).map(g=>`<div class="sp ${bad(g)?'bad':''}"><b>${g.big}</b><small>${g.k==='Plot'?'Plot (width × depth)':g.k==='Public road'?'Public road width':g.k==='Road frontage'?'Plot edge on road':g.k}</small>${bad(g)?`<em>${esc(g.fail||'needs '+g.req)}</em>`:''}</div>`).join('');
   const lab=g=>!g.rq?'':g.prop?'max '+g.rq.replace(/^≤ /,''):(g.why||g.st==='ASSUMED'||g.st==='INPUT')?g.rq:'req. '+g.rq;
   const rows=it(2).map(g=>`<li class="${bad(g)?'bad':g.st==='CONDITIONAL'?'warn':g.st==='ASSUMED'||g.st==='INPUT'?'na':''}" title="${esc(g.k+': '+g.act+' — required '+g.req+' · '+g.src)}"><span class="rl">${g.k}</span><span class="rv"><b>${g.big}</b> <small>${bad(g)?esc(g.fail?g.fail:'vs '+(g.rq||g.req)):esc(lab(g))}</small></span>${ICO[g.st]}</li>`).join('');
-  const pot=it(3),gfa=pot.find(g=>g.k==='Achievable GFA'),ht=pot.find(g=>g.k==='Proposed height'),u=Math.min(1,P.gHi/Math.max(1,P.theo));
+  const pot=it(3),gfa=pot.find(g=>g.k==='Max FAR-permitted GFA'),ht=pot.find(g=>g.k==='Proposed height'),u=Math.min(1,P.gHi/Math.max(1,P.theo));
   const sec=pot.filter(g=>g!==gfa&&g!==ht).map(g=>`<span class="${bad(g)?'bad':''}">${g.k==='Room floorplate'?'Floorplate':g.k} <b>${g.big}${g.k==='Parking'&&g.big!=='—'?' spaces':''}</b>${g.st!=='PASS'?ICO[g.st]:''}</span>`).join('');
   return `<div class="rg1"><div class="rgh">Site parameters</div><div class="sps">${site}</div></div>
   <div class="rg2"><div class="rgh">Development restrictions</div><ul class="rcl">${rows}</ul></div>
-  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.gHi))} m²</b><small>Achievable GFA</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
+  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.theo))} m²</b><small>Max FAR-permitted GFA</small><small>envelope ${fmt(Math.round(P.envCap??P.gHi))} m²${L.fp&&L.fp.gm?` · programme ${fmt(Math.round(L.fp.gm))} m²`:''}</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
    <div class="psec">${sec}</div></div>
   ${G.st==='FAIL'?`<div class="gfail">✕ ${esc(L.limit)}</div>`:`<div class="gdd">${G.st==='PASS'?'<b>Preliminarily feasible</b> — all modelled requirements pass. ':''}${esc(G.dd)}</div>`}`};
 /* map hint: how to see hotel names */

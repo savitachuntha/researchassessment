@@ -52,3 +52,7 @@ var REGDISC='FAR bonuses, height restrictions and development capacity (GFA, flo
 
 /* one text for the achievable-GFA calculation: FAR area, legal-envelope capacity, and the lower of the two */
 function gfaCalc(P,f){const far=AV.bonus?f.theo1:f.theo0,env=P.gEnv?P.gEnv[1]:P.gHi;return `FAR area ${fmt(AV.land)} m² × ${fmt(f.base,2)}${AV.bonus?' × 1.20':''} = ${fmt(far)} m² · legal envelope ${fmt(Math.round(env))} m² (${pct(env/far)}) → ${P.gHi<far-1?'limited by the envelope':'limited by the FAR area'}`}
+
+/* the three GFA figures, one source for dashboard and PDF */
+function gfa3(L){const P=L.P,F=L.fp;return{far:P.theo,env:Math.round(P.envCap!=null?P.envCap:P.gHi),prog:F&&F.gm?Math.round(F.gm):null,lim:P.gHi}}
+function gfa3Txt(L){const g=gfa3(L);return `Maximum FAR-permitted GFA ${fmt(Math.round(g.far))} m² · building envelope capacity ${fmt(g.env)} m² (${pct(g.env/g.far)} of FAR GFA)${g.prog!=null?` · proposed programme GFA ${fmt(g.prog)} m² (${pct(g.prog/g.far)} of FAR GFA)`:''}`}

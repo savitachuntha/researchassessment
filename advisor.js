@@ -18,7 +18,7 @@ const CL7=[
 /* Arcadis Construction Cost Handbook (Philippines 2026), "Construction costs for selected Asian cities", Bangkok, Q4 2025, USD/m² CFA,
    incl. preliminaries, excl. contingencies; USD 1 = THB 32.34 */
 const ARC={'3':[1299,1392],'45':[1701,2010],'5':[2165,2474]},ARCFX=32.34,ARCURL='https://www.arcadis.com/contentassets/96e3f22ddba143c7a736a193347a97c2/arcadis-philippines-cost-handbook-2026.pdf';
-const AS={far:5.5,f2f:3.4,cfa:1.15,wf:5,hr:8,fees:8,cont:7,pre:3,oth:2,occ:[68,73,76],fixed:40,mgmt:[2,6],ffeRes:4,tax:1.5,eff:[.6,.7],massing:85,ramp:[75,90],osr:5,open:30};
+const AS={far:5.5,f2f:3.4,cfa:1.15,wf:5,hr:8,fees:8,cont:7,pre:3,oth:2,occ:[68,73,76],fixed:40,mgmt:[2,6],ffeRes:4,tax:1.5,eff:[.6,.7],massing:100,ramp:[75,90],osr:5,open:30};
 const CN=[ // concept library: class range (index into CL7), viable keys, segments, zone research keywords — assumptions
  {n:'Lifestyle',c:[2,4],k:[80,350],seg:['General Leisure','Corporate'],kw:/lifestyle|urban|dining|nightlife|retail/i,tag:'social, F&B-led riverside lifestyle hotel'},
  {n:'Boutique',c:[3,6],k:[15,120],seg:['Luxury Leisure','General Leisure'],kw:/boutique|exclusive|private|intimate/i,tag:'intimate, high-service riverside boutique'},
