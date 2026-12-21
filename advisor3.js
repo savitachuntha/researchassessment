@@ -31,20 +31,26 @@ function facProgramme(L){
   const well=C.c.spa||pref.has('Wellness')||share('Wellness')>=.15;
   if(i>=3||well){const tr=[Math.max(3,Math.round(K/25)),Math.max(4,Math.round(K/14))];add('Spa',`${tr[0]}–${tr[1]} treatment rooms`,tr[0]*40,tr[1]*55,well||i>=5?'Essential':'Recommended')}
   if(well)add('Wellness studio','yoga, hydrotherapy',100,250,up('Wellness programme')||C.c.spa?'Recommended':'Optional');
-  const mice=(C.c.mice||C.c.n==='Business'||share('MICE')>=.25)&&K>=150&&i>=3;
+  /* meetings & events follow the target guests (the two lead segments), not the class tier alone */
+  const top2=C.segs.slice(0,2).map(x=>x.g),micT=!!(C.c.mice||C.c.n==='Business'||top2.includes('MICE')),corT=micT||top2.includes('Corporate'),mice=micT&&K>=150&&i>=2,bigM=micT&&i>=2;
   if(mice){add('Ballroom & pre-function',`${Math.round(K*1.2/10)*10}–${Math.round(K*1.8/10)*10} guests`,K*1.5,K*2.2,'Essential')}
-  if(i>=3&&K>=60)add('Meeting rooms',K>=150?'4–6 rooms':'2–3 rooms',K>=150?250:90,K>=150?450:180,mice?'Essential':'Optional');
+  if(corT&&K>=60)add('Meeting rooms',bigM?(K>=150?'5–8 rooms · divisible':'3–4 rooms'):(K>=150?'3–5 rooms':'2–3 rooms'),bigM?Math.max(250,K*1.4):(K>=150?180:90),bigM?Math.max(450,K*2.4):(K>=150?320:180),'Essential');
+  else if(i>=3&&K>=60)add('Meeting rooms',K>=150?'4–6 rooms':'2–3 rooms',K>=150?250:90,K>=150?450:180,'Optional');
+  if(corT)add('Business centre & co-working','shared work lounge',40,90,i<=3?'Essential':'Recommended');
   if(i>=4&&K>=120)add('Executive lounge','club floor',120,200,up('Executive lounge')?'Recommended':'Optional');
   if(C.c.kids||share('Families')>=.3)add('Kids’ club','ages 4–12',60,120,C.c.kids?'Essential':'Optional');
   if(i>=3)add('Private pier & river terrace','shuttle-boat landing',0,0,up('Private pier')||up('Shuttle boat')?'Essential':'Recommended',0);
   // keep within the achievable floor area: drop Optional first, then use the low end
-  const ovh=[.40,.44]; // circulation 20–22% + back-of-house 15–16% + technical 5–6% of GFA (assumption)
+  /* circulation + back-of-house + technical as a share of GFA rises with the class (assumption): limited-service 30–34% → ultra-luxury 48–52% */
+  const OV=[[.30,.34],[.32,.36],[.36,.40],[.40,.44],[.44,.48],[.46,.50],[.48,.52]],ovh=OV[Math.max(0,i)]||[.40,.44],om=(ovh[0]+ovh[1])/2;
   const tot=(r,k)=>sum(r.filter(x=>x.inGFA).map(x=>x[k]));let R=rows.slice(),g=[tot(R,'lo')/(1-ovh[0]),tot(R,'hi')/(1-ovh[1])],cut=[];
   const cap=Math.min(L.P.gHi,AS.far*AV.land);
   if(g[1]>cap){cut=R.filter(r=>r.p==='Optional').map(r=>r.n);R=R.filter(r=>r.p!=='Optional');g=[tot(R,'lo')/(1-ovh[0]),tot(R,'hi')/(1-ovh[1])]}
-  const fit=g[0]<=cap,gHi=Math.min(g[1],cap);
-  const parts=[{n:'Guestrooms',a:(R[0].lo+R[0].hi)/2},{n:'F&B',a:sum(R.filter(r=>/dining|café|restaurant|bar/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Wellness & recreation',a:sum(R.filter(r=>/pool|fitness|spa|wellness|kids/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Meetings & lounge',a:sum(R.filter(r=>/ballroom|meeting|lounge/i.test(r.n)).map(r=>(r.lo+r.hi)/2))}];
-  const sub=sum(parts.map(p=>p.a)),gm=sub/(1-(ovh[0]+ovh[1])/2);parts.push({n:'Circulation',a:gm*.21},{n:'Back-of-house',a:gm*.155},{n:'Technical',a:gm*.055});
+  const gmx=X=>(tot(X,'lo')+tot(X,'hi'))/2/(1-om);
+  if(gmx(R)>cap){const rec=R.filter((r,ix)=>ix>0&&r.p==='Recommended');if(rec.length){cut=cut.concat(rec.map(r=>r.n));R=R.filter(r=>!rec.includes(r));g=[tot(R,'lo')/(1-ovh[0]),tot(R,'hi')/(1-ovh[1])]}}
+  const fit=g[0]<=cap&&gmx(R)<=cap+.5,gHi=Math.min(g[1],cap);
+  const parts=[{n:'Guestrooms',a:(R[0].lo+R[0].hi)/2},{n:'F&B',a:sum(R.filter(r=>/dining|café|restaurant|bar/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Wellness & recreation',a:sum(R.filter(r=>/pool|fitness|spa|wellness|kids/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Meetings & lounge',a:sum(R.filter(r=>/ballroom|meeting|lounge|business centre/i.test(r.n)).map(r=>(r.lo+r.hi)/2))}];
+  const sub=sum(parts.map(p=>p.a)),gm=sub/(1-(ovh[0]+ovh[1])/2);parts.push({n:'Circulation',a:gm*om*.5},{n:'Back-of-house',a:gm*om*.37},{n:'Technical',a:gm*om*.13});
   return{rows:R,cut,g:[g[0],gHi],gm:Math.min(gm,cap),raw:gm,fit,cap,parts,gap};
 }
 function investG(cl,K,gfa,lvl,tower){const L=v=>v[0]+(v[1]-v[0])*lvl,cfa=gfa*AS.cfa,hard=cfa*L(cl.cost)*(1+AS.wf/100+(tower?AS.hr/100:0)),soft=hard*(AS.fees+AS.cont+AS.pre+AS.oth)/100,ffe=K*L(cl.ffe)*1e6;return{gfa,cfa,hard,soft,ffe,tot:hard+soft+ffe}}

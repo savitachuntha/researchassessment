@@ -8,13 +8,13 @@ const ROADW={none:0,lt6:4,'6-10':8,'10-18':12,ge18:20}; // representative width 
 /* cost: construction ฿/m² (preliminary illustrative assumption, user-supplied) · key: development cost per key ฿M (cross-check only) ·
    ffe: FF&E + OS&E ฿M/key · gpk: GFA per key m² · kmin: minimum viable keys · fb/oth: % of room revenue · gopm: base GOP margin % — all assumptions */
 const CL7=[
- {id:'eco',n:'Economy',m:'Economy',cost:[25000,35000],key:[1.2,2],ffe:[.25,.35],gpk:[35,45],kmin:80,fb:5,oth:3,gopm:42,mix:[95,5,0],arc:'3'},
- {id:'mid',n:'Midscale',m:'Midscale',cost:[35000,45000],key:[2,4],ffe:[.35,.5],gpk:[45,55],kmin:80,fb:10,oth:4,gopm:40,mix:[90,10,0],arc:'3'},
- {id:'umid',n:'Upper Midscale',m:'Upper Midscale',cost:[40000,50000],key:[3,5],ffe:[.45,.65],gpk:[55,65],kmin:80,fb:15,oth:5,gopm:38,mix:[80,17,3],arc:'3'},
- {id:'ups',n:'Upscale',m:'Upscale',cost:[50000,60000],key:[4,6],ffe:[.6,.9],gpk:[65,80],kmin:60,fb:25,oth:7,gopm:35,mix:[70,22,8],arc:'45'},
+ {id:'eco',n:'Economy',m:'Economy',cost:[25000,35000],key:[1.2,2],ffe:[.25,.35],gpk:[40,55],kmin:80,fb:5,oth:3,gopm:42,mix:[95,5,0],arc:'3'},
+ {id:'mid',n:'Midscale',m:'Midscale',cost:[35000,45000],key:[2,4],ffe:[.35,.5],gpk:[45,60],kmin:80,fb:10,oth:4,gopm:40,mix:[90,10,0],arc:'3'},
+ {id:'umid',n:'Upper Midscale',m:'Upper Midscale',cost:[40000,50000],key:[3,5],ffe:[.45,.65],gpk:[45,70],kmin:80,fb:15,oth:5,gopm:38,mix:[80,17,3],arc:'3'},
+ {id:'ups',n:'Upscale',m:'Upscale',cost:[50000,60000],key:[4,6],ffe:[.6,.9],gpk:[65,85],kmin:60,fb:25,oth:7,gopm:35,mix:[70,22,8],arc:'45'},
  {id:'uu',n:'Upper Upscale',m:'Upper Upscale',cost:[55000,70000],key:[6,10],ffe:[.9,1.3],gpk:[85,110],kmin:100,fb:40,oth:10,gopm:32,mix:[65,25,10],arc:'45'},
  {id:'lux',n:'Luxury',m:'Luxury',cost:[70000,90000],key:[10,18],ffe:[1.3,2],gpk:[120,160],kmin:40,fb:45,oth:12,gopm:30,mix:[55,25,20],arc:'5'},
- {id:'ulx',n:'Ultra-Luxury',m:'Luxury',ultra:1,cost:[90000,120000],key:[18,30],ffe:[2,3],gpk:[180,250],kmin:15,fb:50,oth:15,gopm:28,mix:[40,25,35],arc:'5'}];
+ {id:'ulx',n:'Ultra-Luxury',m:'Luxury',ultra:1,cost:[90000,120000],key:[18,30],ffe:[2,3],gpk:[170,250],kmin:15,fb:50,oth:15,gopm:28,mix:[40,25,35],arc:'5'}];
 /* Arcadis Construction Cost Handbook (Philippines 2026), "Construction costs for selected Asian cities", Bangkok, Q4 2025, USD/m² CFA,
    incl. preliminaries, excl. contingencies; USD 1 = THB 32.34 */
 const ARC={'3':[1299,1392],'45':[1701,2010],'5':[2165,2474]},ARCFX=32.34,ARCURL='https://www.arcadis.com/contentassets/96e3f22ddba143c7a736a193347a97c2/arcadis-philippines-cost-handbook-2026.pdf';
