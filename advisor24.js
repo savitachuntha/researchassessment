@@ -1,16 +1,20 @@
 /* ===== 24 · single calculation source: one budget-status rule, one per-key benchmark rule, validated inputs, live recalculation, maximum compliant development ===== */
 /* per-key benchmark: the whole bottom-up range (฿M per key, excl. land) against the investor-supplied cross-check range */
 function keyVs(lo,hi,key){const a=key[0],b=key[1];
-  if(lo>=a*.95&&hi<=b*1.05)return'is within the cross-check range';
-  if(lo>b*1.05)return'is above the cross-check range (the cost model is the more conservative)';
-  if(hi<a*.95)return'is below the cross-check range';
-  return hi>b*1.05&&lo<a*.95?'is wider than the cross-check range':hi>b*1.05?'reaches above the upper end of the cross-check range':'starts below the lower end of the cross-check range'}
+  if(lo>=a&&hi<=b)return'is within the benchmark range';
+  if(lo>b)return'is above the benchmark range';
+  if(hi<a)return'is below the benchmark range';
+  return hi>b&&lo<a?'spans the whole benchmark range':hi>b?'reaches above the upper end of the benchmark range':'starts below the lower end of the benchmark range'}
+/* programme GFA per key against the class planning assumption */
+function gpkState(t){const per=t.iv[1].gfa/t.K,a=t.cl.gpk[0],b=t.cl.gpk[1];return{per,a,b,st:per<a?'below':per>b?'above':'within'}}
+function gpkTxt(t){const g=gpkState(t);return `Facility-programme GFA ${fmt(Math.round(t.iv[1].gfa))} m² for ${fmt(t.K)} keys = ${fmt(Math.round(g.per))} m² per key all-in (rooms, facilities, circulation, back-of-house). ${t.cl.n} planning assumption ${g.a}–${g.b} m² per key: programme is ${g.st==='within'?'within it':g.st+' it'}`}
 function keyBenchTxt(T){return T&&T.inv&&T.K?`฿${fmt(T.inv[0]/T.K/1e6,1)}–${fmt(T.inv[1]/T.K/1e6,1)}M per key ${keyVs(T.inv[0]/T.K/1e6,T.inv[1]/T.K/1e6,T.cl.key)} (฿${T.cl.key[0]}–${T.cl.key[1]}M)`:'—'}
 /* no budget entered: budget feasibility is Not Assessed everywhere, never approved */
 const NA_TXT='Not assessed — no budget entered';
 VERD.REQ=['BUDGET REQUIRED','na','Budget required — recommendation withheld'];
 /* cost per key above the benchmark is flagged as a condition */
-function flagKey(t){if(!t||!t.inv||!t.K||!t.cl||!t.cl.key||t._kf)return;t._kf=1;const hi=t.inv[1]/t.K/1e6;if(hi>t.cl.key[1]*1.0001){t.keyFlag=`Investment per key (up to ฿${fmt(hi,1)}M) exceeds the ${t.cl.n} benchmark of ฿${t.cl.key[0]}–${t.cl.key[1]}M`;t.conds=[...(t.conds||[]),t.keyFlag.charAt(0).toLowerCase()+t.keyFlag.slice(1)]}}
+function flagKey(t){if(!t||!t.inv||!t.K||!t.cl||!t.cl.key||t._kf)return;t._kf=1;const hi=t.inv[1]/t.K/1e6;if(hi>t.cl.key[1]){t.keyFlag=`Investment per key (up to ฿${fmt(hi,1)}M) exceeds the ${t.cl.n} benchmark of ฿${t.cl.key[0]}–${t.cl.key[1]}M`;t.conds=[...(t.conds||[]),t.keyFlag.charAt(0).toLowerCase()+t.keyFlag.slice(1)]}
+  if(t.iv){const g=gpkState(t);if(g.st!=='within'){t.gpkFlag=`programme GFA of ${fmt(Math.round(g.per))} m² per key is ${g.st} the ${t.cl.n} planning assumption of ${g.a}–${g.b} m² per key (planning range only caps the key count; the investment uses the programme)`;t.conds=[...(t.conds||[]),t.gpkFlag]}}}
 function markNA(L){if(L){flagKey(L.T);(L.tests||[]).forEach(flagKey)}if(!L||AV.bset)return L;const f=t=>{if(!t)return;t.dim=t.dim||{};t.dim.bud='—';t.budTxt=NA_TXT;t.short=0};f(L.T);(L.tests||[]).forEach(f);if(L.T&&L.verdict&&L.verdict!=='FAIL'&&!(L.gate&&L.gate.st==='FAIL')){L.noBud=true;L.verdictRaw=L.verdict;L.verdict='REQ'}return L}
 /* maximum compliant development: reported before a site is rejected */
 function maxDev(L){try{const P=L.P;if(!P)return null;const g=Math.round(P.gHi),gpk=Math.min(...CL7.map(c=>c.gpk[0])),k=Math.max(0,Math.floor(Math.min(P.gHi/gpk,P.hi.roomNet?P.hi.roomNet/Math.min(...CL7.map(c=>(c.rsz&&c.rsz.avg)||28)):1e9)));

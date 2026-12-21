@@ -188,10 +188,10 @@ async function downloadPDF(){
   if(T){// 8 development
    H1('Development recommendation & amenities');const F=L.fp,pr=avProgramme(T,L.con),m0=massFor(P.lo,F.g[0]),m1=massFor(P.hi,F.g[1]);
    Pg(`${T.cl.n} ${L.con.c.n}: ${L.con.c.tag}. ${ZP['USP'][z]}. Target customers: ${L.con.segs.map(s=>s.g).join(', ')}.`,{b:1,c:NAVY});
-   KPI([[rg(T.kRange[0],T.kRange[1]),'Keys'],[`${fmt(Math.round(F.g[0]/100)*100)}–${fmt(Math.round(F.g[1]/100)*100)} m²`,'Programme GFA'],[rg(Math.min(m0.st,m1.st),Math.max(m0.st,m1.st))+' storeys','Height '+rg(Math.min(m0.h,m1.h),Math.max(m0.h,m1.h),v=>fmt(v,0))+' m'],[L.rv!=null?pct(L.rv/T.K):'n/a','River-view rooms']]);
+   KPI([[rg(T.kRange[0],T.kRange[1]),'Keys'],[`${fmt(Math.round(F.g[0]))}–${fmt(Math.round(F.g[1]))} m²`,'Programme GFA'],[rg(Math.min(m0.st,m1.st),Math.max(m0.st,m1.st))+' storeys','Height '+rg(Math.min(m0.h,m1.h),Math.max(m0.h,m1.h),v=>fmt(v,0))+' m'],[L.rv!=null?pct(L.rv/T.K):'n/a','River-view rooms']]);
    Tbl(['Room type','Keys','Share','Size m²'],pr.rooms.map(r=>[r.n,r.k,pct(r.k/T.K),Math.round(r.sz)]),[.4,.2,.2,.2],{num:[1,2,3]});
    Tbl(['Facility','Quantity / capacity','Area m²','Priority'],F.rows.map(r=>[r.n,r.q,r.inGFA?rg(r.lo,r.hi):'outdoor',r.p]),[.3,.35,.15,.2],{num:[2]});
-   const ga=sum(F.parts.map(p=>p.a));Tbl(['Area allocation','m²','Share'],F.parts.map(p=>[p.n,fmt(Math.round(p.a/10)*10),pct(p.a/ga)]).concat([['Total',fmt(Math.round(ga/10)*10),'100%']]),[.5,.25,.25],{num:[1,2],bold:i=>i===F.parts.length});
+   const ga=sum(F.parts.map(p=>p.a));Tbl(['Area allocation','m²','Share'],F.parts.map(p=>[p.n,fmt(Math.round(p.a)),pct(p.a/ga)]).concat([['Total',fmt(Math.round(ga)),'100%']]),[.5,.25,.25],{num:[1,2],bold:i=>i===F.parts.length});
    if(F.cut.length)Pg('Dropped to fit the floor area: '+F.cut.join(', ')+'.',{s:8,c:MUTE});
    // 9 operating
    H1('Operating performance');const r=(l,f)=>[l,...O.sc.map(f)];
