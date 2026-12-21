@@ -29,7 +29,7 @@ tGate=function(L){const G=L.gate,P=L.P,it=n=>G.items.filter(g=>g.g===n),bad=g=>g
   const sec=pot.filter(g=>g!==gfa&&g!==ht).map(g=>`<span class="${bad(g)?'bad':''}">${g.k==='Room floorplate'?'Floorplate':g.k} <b>${g.big}${g.k==='Parking'&&g.big!=='—'?' spaces':''}</b>${g.st!=='PASS'?ICO[g.st]:''}</span>`).join('');
   return `<div class="rg1"><div class="rgh">Site parameters</div><div class="sps">${site}</div></div>
   <div class="rg2"><div class="rgh">Development restrictions</div><ul class="rcl">${rows}</ul></div>
-  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.gHi/100)*100)} m²</b><small>Achievable GFA</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
+  <div class="rg3"><div class="rgh">Development potential</div><div class="pots"><div class="${bad(gfa)?'bad':''}"><b>${fmt(Math.round(P.gHi))} m²</b><small>Achievable GFA</small></div><div class="${bad(ht)?'bad':''}"><b>${fmt(P.hHi,0)} m</b><small>Proposed height · ${P.hi.st} floors</small></div></div>
    <div class="psec">${sec}</div></div>
   ${G.st==='FAIL'?`<div class="gfail">✕ ${esc(L.limit)}</div>`:`<div class="gdd">${G.st==='PASS'?'<b>Preliminarily feasible</b> — all modelled requirements pass. ':''}${esc(G.dd)}</div>`}`};
 /* map hint: how to see hotel names */

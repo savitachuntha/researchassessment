@@ -19,7 +19,7 @@ function unverBlock(t,P){const K=t&&t.K||0,g=t&&t.inv?t.inv[1]&&t.iv?t.iv[1].gfa
   return `<div class="unv"><h6>Unverified — confirm before commitment</h6><ul>${it.map(x=>`<li><b>${x[0]}:</b> ${x[1]}</li>`).join('')}</ul></div>`}
 /* ---------- FAR: theoretical · achievable · optional bonus ---------- */
 function far3(L){const f=farCalc(L),P=L.P;
-  return `<div class="far3"><div class="fb b big"><small>Achievable GFA</small><b>${fmt(AV.bonus?f.theo1:f.theo0)} m²</b><i>${fmt(AV.land)} m² × FAR ${fmt(f.base,2)}${AV.bonus?' × 1.20':''} = ${fmt(AV.bonus?f.theo1:f.theo0)} m²</i><i class="fbc">${AV.bonus?'+20% FAR bonus applied — conditional on BMA confirmation':'+20% FAR bonus not applied — conditional on public-benefit measures'}</i></div></div>`}
+  return `<div class="far3"><div class="fb b big"><small>Achievable GFA</small><b>${fmt(Math.round(P.gHi))} m²</b><i>${gfaCalc(P,f)}</i><i class="fbc">${AV.bonus?'+20% FAR bonus applied — conditional on BMA confirmation':'+20% FAR bonus not applied — conditional on public-benefit measures'}</i></div></div>`}
 function siteTile(L){const P=L.P,E=P.hi,R=P.R,rmx=regMaxOf(P),pk=L.park;
   return `<div class="stk2"><div><div class="stt">Plan — to scale</div><div class="svgf">${planMini(P)}</div></div><div><div class="stt">Section — to scale</div><div class="svgf">${sectionMini(P)}</div></div></div>
   <div class="chips"><span>Plot <b>${fmt(AV.front,AV.front%1?1:0)} × ${fmt(P.Dp,1)} m</b></span><span>River setback <b>6 m</b></span><span>Road setback <b>${E.rear} m</b></span><span>Side setbacks <b>${[...new Set(E.blk.map(b=>b.side))].join(' / ')} m</b></span>${E.tower?'<span>Fire lane <b>6 m</b></span>':''}<span>Height <b>${fmt(P.hHi,0)} m</b> of max <b>${rmx===Infinity?'n/a':fmt(rmx,0)+' m'}</b></span></div>

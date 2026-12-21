@@ -46,7 +46,7 @@ renderQ=function(){
    <label>Depth (length) m<input type="number" id="av_depth" min="5" step="0.5" value="${dp}"></label>
    <label title="Width of the public road right-of-way (เขตทาง)">Public road width m<input type="number" id="av_roadW" min="0" step="0.5" value="${acc?AV.roadW:''}" ${acc?'':'disabled'}></label>
    <label title="Length of your plot's rear edge that touches the public road; defaults to the full plot width">Plot edge on road m<input type="number" id="av_rf" min="0" step="0.5" max="${AV.front}" placeholder="= width" value="${acc?rf:''}" ${acc?'':'disabled'}></label>
-   <label>FAR<input type="number" id="av_far" min="0.5" step="0.1" value="${AS.far}"></label>
+   <label>FAR<input type="number" id="av_far" min="0.5" step="0.1" value="${fmt(AS.far,2)}"></label>
    <label>Budget ฿M excl. land<input type="number" id="av_budget" min="0" step="50" value="${AV.budget}"></label>
    <label class="qck acc w2"><input type="checkbox" id="av_acc" ${acc?'checked':''}><span>Direct public road access</span></label>
   </div>
@@ -108,7 +108,7 @@ function tAmen(L){const T=L.T,G=L.fp.gap,ks=[['F&amp;B','restaurant'],['Bar','ba
   <tr class="b"><td>Share (${ex.length} hotels)</td>${ks.map(([,k])=>{const s=S_[k];return `<td class="c ${s.lab==='gap'?'und':s.lab==='std'?'sat':''}">${s.kn?Math.round(s.y/s.n*100)+'%':'?'}</td>`}).join('')}</tr>
   <tr><td>Recommended</td>${ks.map(([,k])=>`<td class="c">${rec(k)?`<span class="am y">●</span>`:''}${S_[k].lab==='gap'&&rec(k)?'<small class="gp">gap</small>':''}</td>`).join('')}</tr></tbody></table>
   <div class="dl">✓ confirmed · ✕ none · ? not confirmed (workbook amenity flags) · <span class="und">green</span> = underserved · <span class="sat">beige</span> = standard</div>`}
-function tEnv(L){const P=L.P,R=P.R,pk=L.park;return `<div class="svgf">${avSectionSVG(P)}</div><div class="chips"><span>Depth <b>${fmt(P.Dp,0)} m</b></span><span>Road <b>${R.none?'no access':fmt(R.w,R.w%1?1:0)+' m'}</b>${R.exact?'':' <em>assumed</em>'}</span><span>High-rise <b>${R.hr?'allowed':'no'}</b></span><span>Setbacks <b>6 · ${P.hi.tower?6:'2–3'} · ${P.hi.rear} m</b></span><span>GFA <b>${fmt(Math.round(P.gHi/100)*100)} m²</b></span><span>Height <b>${fmt(P.hHi,0)} m</b></span>${pk?`<span>Parking <b>${pk.n}</b>${pk.ok?'':' <em>over allowance</em>'}</span>`:''}</div><div class="cons">${bold(P.constraint)}</div>`}
+function tEnv(L){const P=L.P,R=P.R,pk=L.park;return `<div class="svgf">${avSectionSVG(P)}</div><div class="chips"><span>Depth <b>${fmt(P.Dp,0)} m</b></span><span>Road <b>${R.none?'no access':fmt(R.w,R.w%1?1:0)+' m'}</b>${R.exact?'':' <em>assumed</em>'}</span><span>High-rise <b>${R.hr?'allowed':'no'}</b></span><span>Setbacks <b>6 · ${P.hi.tower?6:'2–3'} · ${P.hi.rear} m</b></span><span>GFA <b>${fmt(Math.round(P.gHi))} m²</b></span><span>Height <b>${fmt(P.hHi,0)} m</b></span>${pk?`<span>Parking <b>${pk.n}</b>${pk.ok?'':' <em>over allowance</em>'}</span>`:''}</div><div class="cons">${bold(P.constraint)}</div>`}
 function tMix(L){const T=L.T,F=L.fp,pr=avProgramme(T,L.con),cols=['#14213D','#6D8DB3','#C29A55'],ga=sum(F.parts.map(p=>p.a));
   return `<div class="mix">${pr.rooms.map((r,i)=>`<span style="flex:${Math.max(r.k,.01)};background:${cols[i]}"></span>`).join('')}</div><div class="mixl">${pr.rooms.map((r,i)=>`<span><i style="background:${cols[i]}"></i>${r.n.replace('River-view ','')} <b>${r.k}</b> · ${Math.round(r.sz)} m²</span>`).join('')}</div>
   <table class="dt fp"><tbody>${F.rows.filter(r=>r.n!=='Guestrooms').slice(0,7).map(r=>`<tr class="cut"><td><span class="pr p${r.p[0]}"></span>${r.n}</td><td>${esc(r.q)}</td><td class="n">${r.inGFA?rg(r.lo,r.hi):'outdoor'}</td></tr>`).join('')}</tbody></table>
@@ -131,7 +131,7 @@ function feasGate(L){const P=L.P,R=P.R,E=P.hi,ver=AV.verified,it=[],add=(k,v,st,
   add('Side setbacks',`2 m (≤ 9 m) · 3 m (9–23 m)${E.tower?' · 6 m tower':''}`,'PASS','MR 55 cl. 50',1);
   add('Height limit',`${fmt(P.hHi,0)} m max${P.her?' · heritage 16 m':''} · road plane 2:1`,P.her?'CONDITIONAL':'PASS','BMA cl. 49',1);
   add('High-rise / XL',R.hr?`High-rise allowed${R.xl<Infinity?' · XL ≤ 30,000 m² (road < 18 m)':' · XL allowed'}`:`Not eligible (${R.none?'no road':R.w<10?'road < 10 m':'road frontage < 12 m'}) → low-rise < 23 m, < 10,000 m²`,'PASS','MR 33 cl. 2');
-  add('Achievable GFA',`${fmt(Math.round(P.gHi/100)*100)} m² of ${fmt(P.theo)} FAR`,P.gHi<minG?'FAIL':'PASS','Envelope model');
+  add('Achievable GFA',`${fmt(Math.round(P.gHi))} m² of ${fmt(P.theo)} FAR`,P.gHi<minG?'FAIL':'PASS','Envelope model');
   add('Min. floorplate',mxP?`${fmt(Math.round(mxP))} m² (≥ ${MINPLATE[1]} m² needed)`:'no floor ≥ 12 m wide × 11 m deep after setbacks',mxP<MINPLATE[0]?'FAIL':mxP<MINPLATE[1]?'CONDITIONAL':'PASS','Assumption — double-loaded corridor');
   const pk=L.park;add('Parking & fire access',pk?`${pk.n} spaces${pk.ok?'':' — over basement allowance'} · ${E.tower?'6 m fire lane':'fire access from road'}`:'not assessed (no viable scheme)',pk?(pk.ok?'PASS':'CONDITIONAL'):'CONDITIONAL','MR 7 (secondary) · MR 33',1);
   const st=it.some(g=>g.st==='FAIL')?'FAIL':it.some(g=>g.st==='CONDITIONAL')?'CONDITIONAL':'PASS';

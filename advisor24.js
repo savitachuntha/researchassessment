@@ -13,7 +13,7 @@ VERD.REQ=['BUDGET REQUIRED','na','Budget required — recommendation withheld'];
 function flagKey(t){if(!t||!t.inv||!t.K||!t.cl||!t.cl.key||t._kf)return;t._kf=1;const hi=t.inv[1]/t.K/1e6;if(hi>t.cl.key[1]*1.0001){t.keyFlag=`Investment per key (up to ฿${fmt(hi,1)}M) exceeds the ${t.cl.n} benchmark of ฿${t.cl.key[0]}–${t.cl.key[1]}M`;t.conds=[...(t.conds||[]),t.keyFlag.charAt(0).toLowerCase()+t.keyFlag.slice(1)]}}
 function markNA(L){if(L){flagKey(L.T);(L.tests||[]).forEach(flagKey)}if(!L||AV.bset)return L;const f=t=>{if(!t)return;t.dim=t.dim||{};t.dim.bud='—';t.budTxt=NA_TXT;t.short=0};f(L.T);(L.tests||[]).forEach(f);if(L.T&&L.verdict&&L.verdict!=='FAIL'&&!(L.gate&&L.gate.st==='FAIL')){L.noBud=true;L.verdictRaw=L.verdict;L.verdict='REQ'}return L}
 /* maximum compliant development: reported before a site is rejected */
-function maxDev(L){try{const P=L.P;if(!P)return null;const g=Math.round(P.gHi/100)*100,gpk=Math.min(...CL7.map(c=>c.gpk[0])),k=Math.max(0,Math.floor(Math.min(P.gHi/gpk,P.hi.roomNet?P.hi.roomNet/Math.min(...CL7.map(c=>(c.rsz&&c.rsz.avg)||28)):1e9)));
+function maxDev(L){try{const P=L.P;if(!P)return null;const g=Math.round(P.gHi),gpk=Math.min(...CL7.map(c=>c.gpk[0])),k=Math.max(0,Math.floor(Math.min(P.gHi/gpk,P.hi.roomNet?P.hi.roomNet/Math.min(...CL7.map(c=>(c.rsz&&c.rsz.avg)||28)):1e9)));
   return{gfa:g,keys:k,h:P.hHi}}catch(e){return null}}
 {const _r=runAdvisor;runAdvisor=function(){const L=_r.apply(this,arguments);markNA(L);
   if(L&&L.verdict==='FAIL'&&!L._md){L._md=1;const m=maxDev(L);if(m&&m.gfa>0){L.maxDev=m;L.limit=(L.limit||'')+` Maximum compliant development on this site: about ${fmt(m.gfa)} m² GFA${isFinite(m.h)&&m.h>0?` up to ${fmt(m.h,0)} m`:''} (roughly ${fmt(m.keys)} keys at the most compact class) — below the minimum scheme the selected class needs.`}}
@@ -45,3 +45,6 @@ function reqTxt(L){const T=L.T;return T?`Required investment excl. land: ${rgB(T
 /* regulatory disclaimer: one text for dashboard and PDF */
 var REGDISC='FAR bonuses, height restrictions and development capacity (GFA, floors and keys) are preliminary modelling assumptions, subject to parcel-specific verification with the BMA before any commitment.';
 {const _rd=renderReport;renderReport=function(){const r=_rd.apply(this,arguments);try{const d=document.getElementById('dash');if(d&&!d.querySelector('.regdisc')){const n=document.createElement('div');n.className='regdisc';n.setAttribute('role','note');n.innerHTML='<b>Preliminary assumptions.</b> '+esc(REGDISC);const top=d.querySelector('.dtop');top?top.after(n):d.prepend(n)}}catch(e){console.error(e)}return r}}
+
+/* one text for the achievable-GFA calculation: FAR area, legal-envelope capacity, and the lower of the two */
+function gfaCalc(P,f){const far=AV.bonus?f.theo1:f.theo0,env=P.gEnv?P.gEnv[1]:P.gHi;return `FAR area ${fmt(AV.land)} m² × ${fmt(f.base,2)}${AV.bonus?' × 1.20':''} = ${fmt(far)} m² · legal envelope ${fmt(Math.round(env))} m² (${pct(env/far)}) → ${P.gHi<far-1?'limited by the envelope':'limited by the FAR area'}`}
