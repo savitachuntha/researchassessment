@@ -45,11 +45,11 @@ function facProgramme(L){
   const fit=g[0]<=cap,gHi=Math.min(g[1],cap);
   const parts=[{n:'Guestrooms',a:(R[0].lo+R[0].hi)/2},{n:'F&B',a:sum(R.filter(r=>/dining|café|restaurant|bar/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Wellness & recreation',a:sum(R.filter(r=>/pool|fitness|spa|wellness|kids/i.test(r.n)).map(r=>(r.lo+r.hi)/2))},{n:'Meetings & lounge',a:sum(R.filter(r=>/ballroom|meeting|lounge/i.test(r.n)).map(r=>(r.lo+r.hi)/2))}];
   const sub=sum(parts.map(p=>p.a)),gm=sub/(1-(ovh[0]+ovh[1])/2);parts.push({n:'Circulation',a:gm*.21},{n:'Back-of-house',a:gm*.155},{n:'Technical',a:gm*.055});
-  return{rows:R,cut,g:[g[0],gHi],gm:Math.min(gm,cap),fit,cap,parts,gap};
+  return{rows:R,cut,g:[g[0],gHi],gm:Math.min(gm,cap),raw:gm,fit,cap,parts,gap};
 }
 function investG(cl,K,gfa,lvl,tower){const L=v=>v[0]+(v[1]-v[0])*lvl,cfa=gfa*AS.cfa,hard=cfa*L(cl.cost)*(1+AS.wf/100+(tower?AS.hr/100:0)),soft=hard*(AS.fees+AS.cont+AS.pre+AS.oth)/100,ffe=K*L(cl.ffe)*1e6;return{gfa,cfa,hard,soft,ffe,tot:hard+soft+ffe}}
 const _runAdv=runAdvisor;
-runAdvisor=function(){
+const _ra3=function(){
   const L=_runAdv(),T=L.T;if(!T)return L;
   const F=facProgramme(L);L.fp=F;const P=L.P,tower=massFor(P.hi,F.gm).bl.some(b=>b.kind==='tower');
   T.iv=[investG(T.cl,T.K,F.gm,0,tower),investG(T.cl,T.K,F.gm,1,tower)];T.inv=[Math.ceil(T.iv[0].tot/1e6-1e-9)*1e6,Math.ceil(T.iv[1].tot/1e6-1e-9)*1e6];
@@ -60,6 +60,16 @@ runAdvisor=function(){
    T.conds=c;T.res=c.length?'CONDITIONAL':'PASS';T.why=c.length?c[0].charAt(0).toUpperCase()+c[0].slice(1)+'.':'Fits the site, budget and market.'}
   return L;
 };
+/* The room count, the facility programme and the investment must describe the same building: if the programme that the rooms need is larger than the
+   floor area the envelope allows, the key count is reduced until the programme fits (the investment is then costed on that programme). */
+runAdvisor=function(){const saved=KOV;KOV={};try{
+  const fit=()=>{let L=_ra3();
+    for(let i=0;i<14;i++){const T=L.T,F=L.fp;if(!T||!F||!(F.raw>F.cap+.5)||T.K<=T.cl.kmin)break;
+      const k=Math.max(T.cl.kmin,Math.min(T.K,Math.floor(T.K*F.cap/F.raw)));if(k>=T.K)break;KOV[T.cl.id]=k;L=_ra3()}
+    return L};
+  /* the key count is fixed by site, class and programme only: learn it unconstrained first, so a budget never changes the scheme */
+  if(AV.budget<1e5-1){const sb=AV.budget;AV.budget=1e5;try{fit()}finally{AV.budget=sb}}
+  return fit()}finally{KOV=saved}};
 /* ---------- helpers ---------- */
 const renum=(h,n,t)=>h.replace(/<div class="avsh"><span>0\d<\/span><h2>[^<]*<\/h2><\/div>/,sh(n,t));
 const noConcl=h=>h.replace(/<p class="avc">[\s\S]*?<\/p>/g,'');

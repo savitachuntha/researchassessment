@@ -150,9 +150,10 @@ function ops(cl,K,adr){
 }
 function payback(inv,e){if(!(e>0))return null;let c=0,y=0;const r=[AS.ramp[0]/100,AS.ramp[1]/100];while(c<inv&&y<60){c+=e*(r[y]??1);y++}return y>=60?null:y-1+(inv-(c-e*(r[y-1]??1)))/(e*(r[y-1]??1))}
 /* ---------- classification test ---------- */
+var KOV={}; /* key caps found while reconciling the programme with the envelope */
 function testClass(cl,P){
   const R=P.R,adr=compsADR(AV.zone,cl),rsz=roomSizes(cl),gpk=cl.gpk;
-  const kPhysLo=Math.floor(Math.min(P.gLo/gpk[1],P.lo.roomNet*AS.massing/100/(rsz.avg*1.08))),kPhysHi=Math.floor(Math.min(P.gHi/gpk[0],P.hi.roomNet/rsz.avg));
+  const KO=(typeof KOV!=='undefined'&&KOV[cl.id]!=null)?KOV[cl.id]:Infinity,kPhysLo=Math.floor(Math.min(KO,P.gLo/gpk[1],P.lo.roomNet*AS.massing/100/(rsz.avg*1.08))),kPhysHi=Math.floor(Math.min(KO,P.gHi/gpk[0],P.hi.roomNet/rsz.avg));
   const kk=nn(exist(HS).filter(h=>h.mclass===cl.m).map(h=>h.keys)),kMkt=cl.ultra?120:Math.max(cl.kmin,Math.round(quant(kk,.75)||250));
   const tower=P.hi.tower,perMid=invest(cl,1,.5,tower).tot,Kb=Math.floor(AV.budget*1e6/perMid),KbLo=Math.floor(AV.budget*1e6/invest(cl,1,0,tower).tot);
   const out={cl,adr,rsz,kPhysLo,kPhysHi,kMkt,Kb,res:'PASS',why:'',short:0};
