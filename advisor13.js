@@ -1,13 +1,13 @@
 'use strict';
 /* ===== 13 · competitor evidence =====
    relevant set (same zone only: direct = same class, secondary = other classes) · ADR benchmark · comparable table ·
-   room benchmark · amenity comparison · concept derived from the five most relevant competitors.
+   room benchmark · amenity comparison · concept derived from the most relevant same-zone competitors (max 6).
    Nothing is invented: every figure is read from the research workbook; estimated ADR is always labelled as such. */
 const ZI=z=>ZONES.indexOf(z);
 const shortN=n=>String(n).split(',')[0].replace(/ Bangkok| Hotel| Resort & Spa/g,'').replace(/ by [A-Z].*$/,'').trim();
 const kindCol=k=>AVKC[k]||'#8FA6C4';
 const kindChip=h=>{const k=adrKindOf(h);return `<span class="kc k${k[0]}" title="${esc(h.adr_type||'')}">${k==='Estimated'?'Estimate':k}</span>`};
-/* ---------- the five most relevant competitors ---------- */
+/* ---------- the most relevant same-zone competitors (max 6) ---------- */
 function relScore(h,T){const ci=CLASSES.indexOf(T.cl.ultra?'Luxury':T.cl.m),hc=CLASSES.indexOf(h.mclass),dz=Math.abs(ZI(h.zone)-ZI(AV.zone));let s=0;
   s+=hc===ci?4:Math.abs(hc-ci)===1?1.2:0;s+=dz===0?2.5:dz===1?1:0;
   if(h.keys&&T.K)s+=Math.max(0,1-Math.abs(Math.log(h.keys/T.K))/1.2);
@@ -53,8 +53,11 @@ function tAdr2(L){return `<div class="adrw" data-m="t">${adrBody(L,0)}</div>`}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.adrd'))e.stopPropagation();const b=e.target.closest&&e.target.closest('[data-adrp]');if(!b)return;e.stopPropagation();AV.adrP=b.dataset.adrp;const w=b.closest('.adrw');if(w&&LAST)w.innerHTML=adrBody(LAST,w.dataset.m==='x')},true);
 /* ---------- comparable hotel table ---------- */
 function compRows2(A,T,max){const ref=T?T.K:null;return A.c.slice().sort((a,b)=>(a.zone===AV.zone?0:1)-(b.zone===AV.zone?0:1)||Math.abs((a.keys||0)-(ref||a.keys||0))-Math.abs((b.keys||0)-(ref||b.keys||0))||b.adr-a.adr).slice(0,max||99)}
-function compTable(L,max){const s=adrStats(L),B=s.B,A=s.A,cl=B.cl,all=zoneSet(cl,s.T?s.T.K:0),D=all.filter(h=>isDirect(h,cl)),S2=all.filter(h=>!isDirect(h,cl)),m=Math.min(max||MAXCOMP,MAXCOMP),D1=D.slice(0,m),S1=S2.slice(0,Math.max(0,m-D1.length)),pro=new Map(A.c.filter(h=>h.adj).map(h=>[h.id,h]));
+/* single source for the competitor set: the dashboard table and the PDF both read this */
+function compSet(L,max){const s=adrStats(L),B=s.B,A=s.A,cl=B.cl,all=zoneSet(cl,s.T?s.T.K:0),D=all.filter(h=>isDirect(h,cl)),S2=all.filter(h=>!isDirect(h,cl)),m=Math.min(max||MAXCOMP,MAXCOMP),D1=D.slice(0,m),S1=S2.slice(0,Math.max(0,m-D1.length)),pro=new Map(A.c.filter(h=>h.adj).map(h=>[h.id,h]));
   const basis=h=>{const p=pro.get(h.id);return h.adr==null?'No ADR':p?`${adrKindOf(h)} · proxy ×${fmt(p.adjF,2)} = ฿${fmt(p.adr)}`:adrKindOf(h)};
+  return{s,B,A,cl,D,S2,D1,S1,basis,rows:[...D1.map(h=>({h,g:'direct'})),...S1.map(h=>({h,g:'secondary'}))]}}
+function compTable(L,max){const{s,B,A,cl,D,S2,D1,S1,basis}=compSet(L,max);
   const tr=(h,c)=>`<tr data-h="${h.id}"${c?` class="${c}"`:''}><td>${esc(h.name)}</td><td>${h.zone}</td><td>${esc(h.mclass)}</td><td class="n">${h.keys!=null?fmt(h.keys):'n/a'}</td><td class="n">${h.adr!=null?'฿'+fmt(h.adr):'n/a'}</td><td>${basis(h)}</td><td class="n">${h.price!=null?'฿'+fmt(h.price):'n/a'}</td></tr>`,sp=t=>`<tr class="cmpsep"><td colspan="7">${t}</td></tr>`;
   return `<table class="avt xt cmp2"><thead><tr><th>Competitor</th><th>Zone</th><th>Class</th><th class="n">Keys</th><th class="n">ADR</th><th>ADR basis</th><th class="n">Published rate</th></tr></thead><tbody>${sp(`Direct competitors · ${cl.ultra?'Ultra-Luxury (none in the data)':cl.m+' in '+AV.zone}`)}${D1.length?D1.map(h=>tr(h)).join(''):`<tr><td colspan="7" class="dl">No ${cl.ultra?'Ultra-Luxury':cl.m} hotel in ${AV.zone}.</td></tr>`}${S1.length?sp(`Secondary competitors · other classes in ${AV.zone}`)+S1.map(h=>tr(h,'adj')).join(''):''}</tbody></table>
   <div class="dl">${D.length} direct and ${S2.length} secondary competitor${S2.length===1?'':'s'} in ${AV.zone} (max ${MAXCOMP}: direct first, then the most related and best-performing other classes) — the same set used for amenities and the concept. ${esc(B.why)}. Hotels from other zones are not used. ADR statistics use direct competitors only (or the labelled class-adjusted proxy); secondary-competitor ADRs are shown for context and never pooled. Estimated ADR is a published rate times a realisation factor, not hotel-reported performance. ${D.length+S2.length>D1.length+S1.length?`Showing ${D1.length+S1.length} of ${D.length+S2.length} — expand for all.`:''}</div>`}
@@ -70,7 +73,7 @@ function tRooms(L){const T=L.T;if(!T)return'<div class="dl">Not generated.</div>
   const verdict=t=>{if(!t[2].n)return'no data';const d=t[3]/t[2].med-1;return Math.abs(d)<=.1?'in line':d>0?`+${Math.round(d*100)}%`:`${Math.round(d*100)}%`};
   return `<table class="dt rmb"><thead><tr><th>Room tier</th><th class="n">Comparables m² <small>min–max · median</small></th><th>Range · ◆ ours</th><th class="n">Ours</th><th class="n">vs median</th></tr></thead><tbody>${R.tiers.map(t=>`<tr><td><b>${t[0]}</b><small>${t[1]} · ${t[4]}% of keys</small></td><td class="n">${t[2].n?fmt(t[2].min)+'–'+fmt(t[2].max)+' · <b>'+fmt(t[2].med,0)+'</b>':'—'}<small>${t[2].n}/${A.n} hotels</small></td><td>${rangeBar(t)}</td><td class="n"><b>${fmt(t[3],0)}</b></td><td class="n">${verdict(t)}</td></tr>`).join('')}</tbody></table>
   <div class="dl"><b>Recommended mix:</b> ${T.cl.mix[0]}% standard · ${T.cl.mix[1]}% river-view premium · ${T.cl.mix[2]}% suites (${T.K} keys). Comparable hotels list a median of ${fmt(R.types,0)} room types, ${pct(R.suiteShare||0)} of them suites — room types, not key counts. Sizes come from the workbook's listed room types; the model's own sizes are the 25th–75th percentile of comparable entry rooms.</div>`}
-/* ---------- amenity comparison (five most relevant competitors) ---------- */
+/* ---------- amenity comparison (most relevant same-zone competitors, max 6) ---------- */
 const AMK=[['F&amp;B','restaurant','Restaurants'],['Bar','bar','Rooftop / river bar'],['Pool','pool','Swimming pool'],['Spa','spa','Spa & wellness'],['Gym','gym','Gym & fitness'],['Meet','meeting','Meeting & events'],['Kids','kids','Kids’ club'],['Boat','shuttle','Shuttle boat']];
 const AMRX={restaurant:'dining|restaurant|café',bar:'bar',pool:'pool',spa:'spa',gym:'fitness',meeting:'meeting|ballroom',kids:'kids',shuttle:'pier'};
 function progHas(L,k){const r=L.fp&&L.fp.rows.find(r=>new RegExp(AMRX[k],'i').test(r.n));return r?(r.p==='Optional'?'opt':'inc'):null}
@@ -82,7 +85,7 @@ function tAmen2(L){const T=L.T;if(!T||!L.fp)return'<div class="dl">Not generated
   <tr class="sum"><td>Competitors offering</td>${sh.map(s=>{const g=s.kn>=3&&s.y/s.kn<=.4,std=s.kn>=3&&s.y/s.kn>=.8;return `<td class="c ${g?'und':std?'sat':''}">${s.kn?`${s.y}/${s.kn}`:'?'}</td>`}).join('')}</tr>
   <tr class="me"><td>Proposed hotel<small>${T.cl.n}</small></td>${AMK.map(([l,k])=>`<td class="c">${mark(progHas(L,k))}</td>`).join('')}</tr></tbody></table>
   <div class="dl">✓ confirmed · ✕ not available · ◐ planned · ? not confirmed (workbook flags). Proposed hotel: ✓ in programme · ○ optional · ✕ not planned. <span class="und">Green</span> = few peers offer it (opportunity) · <span class="sat">beige</span> = standard among peers. Competitors: up to six hotels in ${AV.zone} — same-class hotels are Direct Competitors, other classes are Secondary Competitors; never other zones. This is the same set as the Comparable Hotels table and the Recommended Concept.</div>`}
-/* ---------- concept derived from the five most relevant competitors ---------- */
+/* ---------- concept derived from the most relevant same-zone competitors (max 6) ---------- */
 pickConcept=function(T,P){
   const z=AV.zone,ci=CL7.indexOf(T.cl),peers=peersOf(T),hz=exist(HS).filter(h=>h.zone===z),txt=Object.values(D.zoneProfile).map(o=>o[z]).join(' '),
     zst=Object.fromEntries(segStats(hz).map(s=>[s.s,s.u/Math.max(1,hz.length)])),pst={};
@@ -107,4 +110,4 @@ XEXP.dAdr=L=>`<div class="adrw" data-m="x">${adrBody(L,1)}</div>`;
 XEXP.dComps=L=>{const s=adrStats(L);return compTable(L,99)+`<p class="avnote">Same zone only: ${AV.zone} hotels of the selected class are the direct competitors. With none, the nearest class in the zone is scaled to the target class and flagged as a proxy; confidence is scored on data quality, not on the number of hotels alone. Full hotel profiles open on click.</p>`};
 XEXP.dRooms=L=>{if(!L.T)return'<p class="avnote">Not generated.</p>';const A=adrStats(L).A,R=roomBench(L.T,A);return tRooms(L)+`<h4>Room types by comparable hotel</h4>${tbl(['Hotel','Entry room m²','Median room m²','Entry suite m²','Room types listed'],R.per.map(p=>[esc(shortN(p.h.name)),p.entry??'—',p.mid!=null?fmt(p.mid,0):'—',p.suite??'—',p.types||'—']),[1,2,3,4])}`};
 XEXP.dAm=L=>tAmen2(L)+(L.fp?`<h4>Facility standard and gaps (zone competitors)</h4><p class="avnote">Standard: ${(L.con.std||[]).join(', ')||'none'} · Under-supplied: ${(L.con.gaps||[]).map(g=>g.long).join(', ')||'none'}. Amenity flags come from the workbook and are marked confirmed, not available or not confirmed; "not confirmed" is never treated as absent.</p>`:'');
-XEXP.dConcept=L=>{const C=L.con;if(!C)return'<p class="avnote">Not generated.</p>';return tConcept(L)+`<h4>Why this concept</h4><p class="avnote">Concepts are scored on class and key-count fit, the target guests and positioning of the five most relevant competitors, the ${AV.zone} zone profile and demand (share of zone hotels per target guest), and a penalty where three or more peers already carry the same label. Runner-ups: ${(C.alts||[]).map(esc).join(', ')||'—'}. No brand or operator is recommended.</p>`};
+XEXP.dConcept=L=>{const C=L.con;if(!C)return'<p class="avnote">Not generated.</p>';return tConcept(L)+`<h4>Why this concept</h4><p class="avnote">Concepts are scored on class and key-count fit, the target guests and positioning of the most relevant same-zone competitors (max 6), the ${AV.zone} zone profile and demand (share of zone hotels per target guest), and a penalty where three or more peers already carry the same label. Runner-ups: ${(C.alts||[]).map(esc).join(', ')||'—'}. No brand or operator is recommended.</p>`};

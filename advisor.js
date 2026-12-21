@@ -35,8 +35,8 @@ const CN=[ // concept library: class range (index into CL7), viable keys, segmen
  {n:'Eco-conscious',c:[1,6],k:[20,250],seg:['General Leisure','Wellness'],kw:/green|garden|eco|nature|tranquil/i,tag:'low-carbon, garden-led riverside hotel'},
  {n:'Full-Service',c:[3,5],k:[150,600],seg:['Corporate','MICE','Luxury Leisure'],kw:/full.?service|luxury|five-star|MICE/i,tag:'full-service riverside hotel',mice:1}];
 const MKT={occ:'Bangkok market occupancy 73% (Cushman & Wakefield, Q2 2026) to 76.2% (Knight Frank, 1H 2026)',seg:{Luxury:7010,Upscale:4197,Midscale:2151}}; // Knight Frank 1H 2026 Bangkok segment ADR
-const r100=v=>v==null||isNaN(v)?null:Math.round(v/100)*100,r10m=v=>Math.round(v/1e7)*1e7;
-const Bm=v=>v==null||isNaN(v)?'n/a':'฿'+fmt(v/1e6,v>=1e10?0:0)+'M',Bbn=v=>v==null||isNaN(v)?'n/a':v>=1e9?'฿'+fmt(v/1e9,2)+'bn':'฿'+fmt(v/1e6,0)+'M';
+const r10=v=>v==null||isNaN(v)?null:Math.round(v/10)*10,r100=v=>v==null||isNaN(v)?null:Math.round(v/100)*100,r10m=v=>Math.round(v/1e7)*1e7;
+const Bm=v=>v==null||isNaN(v)?'n/a':(v<0?'−':'')+'฿'+fmt(Math.abs(v)/1e6,0)+'M',Bbn=v=>v==null||isNaN(v)?'n/a':v>=1e9?'฿'+fmt(v/1e9,2)+'bn':'฿'+fmt(v/1e6,0)+'M';
 const rg=(a,b,f=fmt)=>a==null?'n/a':Math.round(a)===Math.round(b)?f(a):f(a)+'–'+f(b);
 const rgB=(a,b)=>Bbn(a)===Bbn(b)?Bbn(a):Bbn(a).replace(/bn$|M$/,'')+'–'+Bbn(b).replace('฿','');
 /* ---------- road rules (MR 33 cl. 2: high-rise ≥23 m or extra-large ≥10,000 m² needs ≥12 m frontage on a public road ≥10 m wide; >30,000 m² needs ≥18 m) ---------- */
@@ -103,7 +103,7 @@ function physical(){
   let constraint;
   if(Dp<=6+3)constraint=`The plot is ${fmt(Dp,1)} m deep, so almost all of it lies inside the 6 m riverbank no-build setback.`;
   else if(hi.gfa<300)constraint=`After riverside setbacks and height bands only ${fmt(hi.gfa)} m² can be built, too little for a hotel.`;
-  else if(hi.gfa>=.95*hi.theo)constraint=`The assumed plot ratio (FAR ${AS.far}) is the binding limit, not the riverside rules.`;
+  else if(hi.gfa>=.95*hi.theo)constraint=`The assumed plot ratio (FAR ${fmt(AS.far,2)}) is the binding limit, not the riverside rules.`;
   else if(!R.hr&&free.gfa>hi.gfa*1.15)constraint=R.none?'Without direct public road access no high-rise or extra-large building can be approved, so the hotel stays under 23 m and 10,000 m².':`A ${R.exact?fmt(R.w,1)+' m':ROADS.find(r=>r[0]===AV.road)[1].toLowerCase()} road keeps the building under 23 m and 10,000 m² (MR 33 needs a public road ≥ 10 m wide${AV.front<12?' and ≥ 12 m frontage':''}).`;
   else if(Dp<45+6+11)constraint=`At ${fmt(Dp,0)} m deep, most of the plot sits inside the 8 m and 16 m riverside height bands.`;
   else if(AV.front<30)constraint=`A ${fmt(AV.front)} m frontage leaves narrow floor plates after side setbacks.`;
@@ -238,7 +238,7 @@ function renderQ(){
   <div class="avf"><label>3 · River frontage (m)</label><input type="number" id="av_front" min="5" step="1" value="${AV.front}"><div class="avh" id="av_depth"></div></div></div>
   <div class="avf"><label>4 · Public road access (rear boundary)</label><select id="av_road">${ROADS.map(r=>`<option value="${r[0]}" ${AV.road===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select>
    <input type="number" id="av_roadW" min="0" step="0.5" placeholder="Exact road width (m), optional" value="${AV.roadW}" style="margin-top:6px"></div>
-  <div class="avrow"><div class="avf"><label>5 · Plot ratio (FAR)</label><input type="number" id="av_far" min="0.5" step="0.1" value="${AS.far}"><div class="avh">assumed, verify zoning</div></div>
+  <div class="avrow"><div class="avf"><label>5 · Plot ratio (FAR)</label><input type="number" id="av_far" min="0.5" step="0.1" value="${fmt(AS.far,2)}"><div class="avh">assumed, verify zoning</div></div>
   <div class="avf"><label>6 · Budget excl. land (฿M)</label><input type="number" id="av_budget" min="0" step="50" value="${AV.budget}"></div></div>
   <div class="avd"><div class="avdh">Hotel classification <span id="av_cls_s"></span></div><label class="avck open"><input type="checkbox" data-cls="open" ${AV.cls.has('open')?'checked':''}><span>Open to recommendation</span></label><div class="avcg">${c}</div><div class="avh">Cost per key: preliminary assumption, excl. land.</div></div>
   <div class="avd"><div class="avdh">Hotel concept <span id="av_con_s"></span></div><label class="avck open"><input type="checkbox" data-con="open" ${AV.con.has('open')?'checked':''}><span>Open to recommendation</span></label><div class="avcg">${cn}</div></div>

@@ -10,7 +10,7 @@ feasGate=function(L){const G=_feasGate7(L),P=L.P,R=P.R,E=P.hi,ver=AV.verified,it
   it.splice(i,1,river,bands);
   // FAR is a zoning input, not a modelled result: show it as its own unverified item; GFA passes on the legal envelope alone
   const g=it.find(x=>x.k==='Achievable GFA');const tfa=P.gHi*AS.cfa,xl=R.hr?(R.w>=18?Infinity:30000):10000;g.st=tfa>=xl?'FAIL':'PASS';
-  it.splice(it.indexOf(bands)+1,0,{g:2,k:'Plot ratio (FAR)',act:`${AS.far}`,v:`${AS.far}`,req:'parcel land-use zoning (BMA Comprehensive Plan 2556)',st:'INPUT',src:'User input — parcel zoning to confirm',big:`${AS.far}`,rq:`${AV.farIn!=null?AV.farIn:AS.far}${AV.bonus?' + 20% bonus (conditional)':' · bonus not applied'}`});
+  it.splice(it.indexOf(bands)+1,0,{g:2,k:'Plot ratio (FAR)',act:`${fmt(AS.far,2)}`,v:`${fmt(AS.far,2)}`,req:'parcel land-use zoning (BMA Comprehensive Plan 2556)',st:'INPUT',src:'User input — parcel zoning to confirm',big:`${fmt(AS.far,2)}`,rq:`${AV.farIn!=null?AV.farIn:AS.far}${AV.bonus?' + 20% bonus (conditional)':' · bonus not applied'}`});
   // short "required" text for the checklist
   const rs=roadSetback(R),rmx=regMaxOf(P);
   const rq={'Road setback':R.none?'≥ 3 m':`≥ ${fmt(Math.max(rs,E.tower?6:2),1)} m`,'Side setbacks':'2 / 3 / 6 m','Height limit':`≤ ${rmx===Infinity?'FAR':fmt(rmx,0)+' m'}`,'High-rise':'road ≥ 10 m · frontage ≥ 12 m'};

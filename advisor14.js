@@ -86,7 +86,7 @@ renderReport=function(){_rr14();const L=LAST,T=L.T,d=$('#dash');if(!d)return;
     {const nm={'Projected ADR · base':'ADR · base','Occupancy · base':'Occupancy','Investment excl. land':'Investment'};g.querySelectorAll('.dk small').forEach(e=>{const t=e.textContent.trim();if(nm[t])e.textContent=nm[t]})}
     if(!T){const ks=[...g.querySelectorAll('.dk')];if(ks[1]){ks[1].innerHTML=`<b>${L.gate.st==='FAIL'?'FAIL':L.gate.st==='CONDITIONAL'?'COND.':'PASS'}</b><small>Regulatory gate</small>`}}
     if(T&&T.ops&&T.ops.S&&T.ops.S.base){const B=T.ops.S.base,mk2=(v,l)=>{const e=document.createElement('div');e.className='dk';e.innerHTML=`<b>${v}</b><small>${l}</small>`;g.appendChild(e)};
-      mk2('฿'+fmt(Math.round(B.revpar/10)*10),'RevPAR');mk2(T.yield!=null&&isFinite(T.yield)?pct(T.yield,1):'—','Yield');mk2(T.pb&&T.pb[0]!=null?rg(T.pb[0],T.pb[1]??T.pb[0],v=>fmt(v,0))+' yrs':'n/a','Payback')}}}
+      mk2('฿'+fmt(r10(B.revpar)),'RevPAR');mk2(T.yield!=null&&isFinite(T.yield)?pct(T.yield,1):'—','Yield');mk2(T.pb&&T.pb[0]!=null?rg(T.pb[0],T.pb[1]??T.pb[0],v=>fmt(v,0))+' yrs':'n/a','Payback')}}}
   const dCls=mk('dCls','Classification &amp; budget feasibility',tCls2(L),'hi span2');
   const dSite=mk('dSite','Site plan · setbacks · height envelope',siteTile(L));
   if(old.dGate){setTitle('dGate','Regulatory restrictions & potential ');old.dGate.querySelector('.tb').innerHTML=tGate(L)}
