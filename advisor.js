@@ -122,7 +122,17 @@ function compsADR(z,cl){
   const ex=exist(HS).filter(h=>h.adr!=null&&h.id!==39),tk=cl.ultra?'Ultra-Luxury':cl.m,ci=cidx(tk);
   const med=k=>median(ex.filter(h=>ckey(h)===k).map(h=>h.adr));
   let c=ex.filter(h=>h.zone===z&&ckey(h)===tk),sc='zone',adjF=null,srcCls=null,direct=c.length,capV=null,nCap=0;
-  if(!c.length){
+  /* Ultra-Luxury with fewer than 3 same-zone comparables: pool ALL Ultra-Luxury comparables citywide and move each to the target zone with a location index.
+     Location index of a zone = median of (hotel ADR ÷ citywide median ADR of its own class) over its non-Ultra priced hotels (needs ≥ 5, else 1.00). No fixed multiplier. */
+  let locIdx=null,pooled=false;
+  if(cl.ultra&&c.length<3){
+    const mm=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null},cm={};
+    const zi=zz=>{const r=ex.filter(h=>h.zone===zz&&ckey(h)!=='Ultra-Luxury').map(h=>{const k=ckey(h);cm[k]=cm[k]||med(k);return h.adr/cm[k]});return r.length>=5?mm(r):1};
+    locIdx={};['Z1','Z2','Z3','Z4'].forEach(q=>locIdx[q]=zi(q));
+    const pool=ex.filter(h=>ckey(h)==='Ultra-Luxury');
+    if(pool.length){c=pool.map(h=>{const f=locIdx[z]/locIdx[h.zone];return Object.assign({},h,{adr_raw:h.adr,adjF:f,adr:Math.round(h.adr*f/100)*100,adj:true})});
+      sc='citywide Ultra-Luxury comparables · location-adjusted';srcCls='Ultra-Luxury';adjF=mm(c.map(h=>h.adjF));pooled=true;capV=null;nCap=0}}
+  if(!c.length&&!pooled){
     const here=ex.filter(h=>h.zone===z);
     if(here.length){
       const cls=[...new Set(here.map(ckey))].sort((x,y)=>Math.abs(cidx(x)-ci)-Math.abs(cidx(y)-ci)||cidx(x)-cidx(y));srcCls=cls[0];
@@ -140,7 +150,7 @@ function compsADR(z,cl){
   let p25=quant(a,.25),p75=quant(a,.75),mn=a[0],mx=a[n-1],spreadSrc='percentiles of the comparable ADRs';
   if(n&&n<3){const f=h=>h.adj?h.adjF:1,cp=v=>capV!=null?Math.min(v,capV):v,lo=c.map(h=>cp(h.adr_down!=null?h.adr_down*f(h):h.adr)),hi=c.map(h=>cp(h.adr_up!=null?h.adr_up*f(h):h.adr));
     if(lo.some((v,i)=>v<c[i].adr-1)||hi.some((v,i)=>v>c[i].adr+1)){p25=Math.min(median(lo),median(a));p75=Math.max(median(hi),median(a));mn=Math.min(mn,p25);mx=Math.max(mx,p75);spreadSrc='the workbook downside / upside ADR of these hotels (too few hotels for percentiles)'}}
-  return{c,sc,n,q,adjF,srcCls,capV,nCap,spreadSrc,p25,med:median(a),p75,avg,min:mn,max:mx,pub:nn(c.map(h=>h.price))};
+  return{c,sc,n,q,adjF,srcCls,capV,nCap,locIdx,pooled,spreadSrc,p25,med:median(a),p75,avg,min:mn,max:mx,pub:nn(c.map(h=>h.price))};
 }
 /* ---------- investment, operations, payback ---------- */
 function invest(cl,K,lvl,tower){ // lvl 0 low, 1 high, .5 mid
