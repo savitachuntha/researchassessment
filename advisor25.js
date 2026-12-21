@@ -5,11 +5,11 @@
    demand 20 · competition 15 · market gap 15 · site fit 20 · financial feasibility 30 (weights are assumptions). */
 const CSW={dem:.20,comp:.15,gap:.15,site:.20,fin:.30};
 let _TS={},_TSv=0;
-{const _t=testClass;testClass=function(cl,P){const o=_t(cl,P);if(cl.id==='eco'){_TS={};_TSv++}_TS[cl.id]=o;o._v=_TSv;return o}}
+{const _t=testClass;testClass=function(cl,P){const o=_t(cl,P);if(cl.id==='eco'){_TS={};_TSv++}_TS[cl.id]=o;o._g=_TS;o._v=_TSv;return o}}
 function zoneSupply(z){const ex=exist(HS).filter(h=>h.zone===z&&h.id!==39),pp=HS.filter(h=>h.zone===z&&!exist([h]).length&&h.id!==39),by={};
   CLASSES.forEach(m=>by[m]={n:0,keys:0,pn:0,pk:0});
   ex.forEach(h=>{const b=by[h.mclass];if(b){b.n++;b.keys+=+h.keys||0}});pp.forEach(h=>{const b=by[h.mclass];if(b){b.pn++;b.pk+=+h.keys||0}});return by}
-function csScores(){const ts=Object.values(_TS).filter(t=>t&&t.cl);if(!ts.length)return;if(ts[0]._cs===_TSv)return;
+function csScores(g){const ts=Object.values(g||_TS).filter(t=>t&&t.cl);if(!ts.length||ts.every(t=>t.cs!=null))return;/* scores are frozen per scheme: the ranking and what is displayed always agree */
   const sup=zoneSupply(AV.zone),tot=Math.max(1,sum(CLASSES.map(m=>sup[m].keys+sup[m].pk))),share=m=>(sup[m].keys+sup[m].pk)/tot,mx=Math.max(.0001,...CLASSES.map(share));
   const ys=ts.filter(t=>t.res!=='FAIL'&&t.yield!=null&&isFinite(t.yield)).map(t=>t.yield);
   ts.forEach(t=>{const m=t.cl.m,S=sup[m]||{n:0,keys:0,pn:0,pk:0},ci=CLASSES.indexOf(m),adj=[ci-1,ci+1].map(i=>CLASSES[i]).filter(Boolean).reduce((a,x)=>a+(sup[x]?sup[x].n:0),0);
@@ -24,8 +24,9 @@ function csScores(){const ts=Object.values(_TS).filter(t=>t&&t.cl);if(!ts.length
     /* financial: cash-yield percentile across the eligible classes (not ADR), plus payback */
     const yn=t.yield!=null&&isFinite(t.yield)&&ys.length?(ys.length>1?ys.filter(v=>v<t.yield).length/(ys.length-1):.5):0,pb=t.pbMid!=null?Math.max(0,Math.min(1,(20-t.pbMid)/12)):.3,fin=.7*yn+.3*pb;
     const p={dem,comp,gap,site:Math.max(0,site),fin};t.csParts=p;t.cs=100*sum(Object.keys(CSW).map(k=>CSW[k]*p[k]));t._cs=_TSv;});
+  if(typeof REFSC!=='undefined'&&REFSC&&typeof FORCEBEST!=='undefined'&&FORCEBEST)ts.forEach(t=>{const o=REFSC[t.cl.id];if(o&&o.cs!=null){t.cs=o.cs;t.csParts=o.csParts}});
   ts[0]._cs=_TSv}
-riskScore=function(t){csScores();return t.cs!=null?t.cs:-1};
+riskScore=function(t){const g=t._g||_TS;csScores(g);if(t.cs!=null)return t.cs;const o=g[t.cl&&t.cl.id];if(o&&o.cs!=null){t.cs=o.cs;t.csParts=o.csParts;return o.cs}return -1};
 /* explain the choice (website + PDF share reasonsFor) */
 {const _r=reasonsFor;reasonsFor=function(L){const r=_r(L),T=L.T;if(!T||T.cs==null)return r;const p=T.csParts,f=v=>Math.round(v*100);
   r.push(`<b>Class selection:</b> ${T.cl.n} scores ${Math.round(T.cs)}/100 — demand ${f(p.dem)}, competition ${f(p.comp)}, market gap ${f(p.gap)}, site fit ${f(p.site)}, financial ${f(p.fin)} (weights 20/15/15/20/30; ADR alone does not decide).`);return r}}

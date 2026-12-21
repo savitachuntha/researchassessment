@@ -981,3 +981,4 @@ img,svg,video,canvas{max-width:100%}
 .regdisc{margin:10px 0;padding:9px 12px;border:1px solid #E3D9B8;background:#FBF6E6;color:#5A4A12;border-radius:6px;font-size:12.5px;line-height:1.45}
 #av_herl{display:flex;flex-direction:column;gap:3px;font-size:.78rem;grid-column:1/-1}#av_herl select{padding:6px;border:1px solid var(--line,#d8d2c4);border-radius:6px;background:#fff;font:inherit}
 .herAlt ul{margin:.3em 0 0 1.1em;padding:0}.herAlt li{margin:.15em 0}
+.rwhy{list-style:none;margin:.6em 0 0;padding:0;display:grid;gap:.25em;font-size:.82rem}.rwhy li{padding:.3em .6em;border-left:3px solid #C9A227;background:rgba(201,162,39,.10);border-radius:4px}.rwhy li.bad{border-color:#B3382C;background:rgba(179,56,44,.10)}.rwhy b{margin-right:.4em}
