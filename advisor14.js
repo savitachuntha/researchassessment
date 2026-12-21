@@ -41,7 +41,7 @@ function f3(L){const t=evalClass(L);if(!t)return'<div class="dl">No class evalua
   else budB=`<div class="f3na">${sBud===null&&!gF?'No viable scheme on this site.':'Not assessed.'}</div>`;
   const mktB=sMkt&&M?kvl([['Priced comparables',`${M.zonePriced} in ${AV.zone} <i>(${M.n} used)</i>`],['ADR P25–P75',`฿${fmt(r100(M.p25))}–${fmt(r100(M.p75))}`]]):`<div class="f3na">Not assessed.</div>`;if(sMkt&&M)mktX=kvl([['Benchmark scope',M.sc==='zone'?`${AV.zone} only`:esc(M.sc)],['Same-class pipeline',M.pK?`${fmt(M.pK)} keys <i>${pct(M.exK?M.pK/M.exK:0)}</i>`:'none']]);const payN0=t.pbMid!=null&&L.T&&fx.some(f=>f.dim==='Payback screen')?`<div class="f3p">${by('Payback screen').map(f=>`Payback screen: ${esc(f.cur)} vs ${esc(f.req)} — ${esc(f.sug)}`).join(' ')}</div>`:'';
   return `<div class="f3c"><small>Class assessed</small><b>${gF?'None':t.cl.n}</b>${L.T||gF?'':` <span class="csp bad">stopped</span>`}${gF?'<i>regulatory gate failed — no class can be assessed</i>':AV.cls.has('open')?'<i>best-ranked of all classes</i>':AV.cls.size>1?'<i>strongest of the selected classes</i>':'<i>investor-selected class</i>'}<em class="f3v ${VERD[L.verdict][1]}">${VERD[L.verdict][2]}</em>${L.altT?`<i class="alt">Alternative that passes: <b>${L.altT.cl.n}</b> (${Bm(L.altT.inv[0])}–${Bm(L.altT.inv[1])})</i>`:''}</div>
-  <div class="f3g">${f3sec(1,'Regulatory feasibility','reg',sReg,regB,by('Regulatory'),regX)}${f3sec(2,'Budget feasibility','bud',sBud,budB,by('Budget'),budX)}${f3sec(3,'Market feasibility','mkt',sMkt,mktB,by('Market'),mktX)}${finSec(L,t,fx,gF,typeof payN==='undefined'?'':payN,f3sec)}</div>
+  <div class="f3g">${f3sec(1,'Regulatory feasibility','reg',sReg,regB,by('Regulatory'),regX)}${f3sec(2,'Budget feasibility','bud',sBud,budB+advBlock(L,t,gF),by('Budget'),budX)}${f3sec(3,'Market feasibility','mkt',sMkt,mktB,by('Market'),mktX)}</div>
 `}
 function tCls2(L){return f3(L)}
 const _xCls14=XEXP.dCls;XEXP.dCls=L=>f3(L).replace(/<details class="f3d">/g,'<details class="f3d" open>');
@@ -66,7 +66,7 @@ drawMap2=function(L_){const z=AV.zone,byId=Object.fromEntries(HS.map(h=>[h.id,h]
 /* ---------- banner ---------- */
 const stG=s=>s==='PASS'?'✓':s==='FAIL'?'✕':s==='CONDITIONAL'?'!':'–';
 function dimChip(l,s){const c=STW[s]?STW[s][0]:'na';return `<span class="rc2 ${c}"><i class="ri ri2 ${c}">${stG(s)}</i>${l}</span>`}
-function statusRow(L){const T=L.T,t=evalClass(L),G=L.gate,gF=G.st==='FAIL',dm=t&&t.dim?t.dim:{};return [dimChip('Regulatory',gF?'FAIL':dm.reg||G.st),dimChip('Budget',gF?'—':dm.bud||'—'),dimChip('Market',gF?'—':dm.mkt||'—'),dimChip('Financial risk',gF?'—':dm.fin||'—')].join('')+(T&&T.pb&&T.pb[0]!=null?dimChip(`Payback ${rg(T.pb[0],T.pb[1]??T.pb[0],v=>fmt(v,0))} yrs · yield ${pct(T.yield,1)}`,T.pbMid!=null&&T.pbMid<=20?'PASS':'CONDITIONAL'):'')}
+function statusRow(L){const T=L.T,t=evalClass(L),G=L.gate,gF=G.st==='FAIL',dm=t&&t.dim?t.dim:{};return [dimChip('Regulatory',gF?'FAIL':dm.reg||G.st),dimChip('Budget',gF?'—':dm.bud||'—'),dimChip('Market',gF?'—':dm.mkt||'—')].join('')}
 function bannerRH(L){const T=L.T,res=L.verdict,t=evalClass(L),G=L.gate,gF=G.st==='FAIL';
   const head=T?`${T.cl.n} ${L.con.c.n} hotel`:L.stopSel?`${t?t.cl.n:'Selected class'}: not feasible as specified`:'Do not develop';
   const sub=T?`for ${L.con.segs.slice(0,2).map(s=>s.g).join(' &amp; ')} guests`:esc(L.limit);
@@ -109,7 +109,3 @@ renderReport=function(){_rr14();const L=LAST,T=L.T,d=$('#dash');if(!d)return;
   const fr=$$('#s10 .fullrep>section.avs');if(fr.length>1&&/Final investment recommendation/i.test(fr[fr.length-1].innerText.slice(0,120)))fr[fr.length-1].remove();
   setTimeout(()=>{if(MAP2){MAP2.invalidateSize();fitMap2()}},200)};
 
-/* financial risk: separate from market feasibility (payback, cash yield, investment per key, programme GFA per key) */
-function finSec(L,t,fx,gF,payN,f3sec){const st=gF?null:(t.dim&&t.dim.fin&&t.dim.fin!=='—'?t.dim.fin:null),k=t.cl.key,hi=t.inv&&t.K?t.inv[1]/t.K/1e6:null,g=typeof gpkState==='function'&&t.iv?gpkState(t):null;
-  const body=st?kvl([['Payback',t.pb&&t.pb[0]!=null?rg(t.pb[0],t.pb[1]??t.pb[0],v=>fmt(v,0))+' yrs':'not recovered'],['Cash yield',t.yield!=null&&isFinite(t.yield)?pct(t.yield,1):'—'],['Investment per key',hi!=null?`฿${fmt(t.inv[0]/t.K/1e6,1)}–${fmt(hi,1)}M <i>benchmark ฿${k[0]}–${k[1]}M</i>`:'—'],['Programme GFA per key',g?`${fmt(Math.round(g.per))} m² <i>planning ${g.a}–${g.b} m²</i>`:'—']]):`<div class="f3a">Not assessed.</div>`;
-  return f3sec(4,'Financial risk','fin',st,body,fx.filter(f=>f.dim==='Payback screen'),(t.keyFlag?`<div class="f3a">${esc(t.keyFlag)}</div>`:'')+(t.gpkFlag?`<div class="f3a">${esc(t.gpkFlag)}</div>`:'')+payN)}

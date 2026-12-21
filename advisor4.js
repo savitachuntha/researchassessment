@@ -183,7 +183,7 @@ async function downloadPDF(){
    Pg(`Y confirmed · - not available · P planned · ? not confirmed (never counted as absent). Saturated (>= 70% of hotels): ${G.sat.join(', ')||'none'}. Underserved (<= 30% of hotels with known data): ${G.under.join(', ')||'none identified'}.`,{s:8,c:MUTE})}
   // 7 classification
   H1('Hotel classification & budget feasibility');
-  Tbl(['Classification','Keys','Investment','Regulatory','Budget','Market','Financial','Cash yield','Overall','Main reason'],(AV.cls.has('open')?L.tests:L.selT).map(t=>[t.cl.n,t.kRange?rg(t.kRange[0],t.kRange[1]):'-',t.inv?rgB(t.inv[0],t.inv[1]):'-',t.dim.reg,t.dim.bud,t.dim.mkt,t.dim.fin,t.yield!=null&&isFinite(t.yield)?pct(t.yield,1):'-',t.res,t.why]),[.12,.07,.12,.08,.07,.07,.07,.07,.1,.23],{s:7,num:[1,2,7],hl:i=>(AV.cls.has('open')?L.tests:L.selT)[i]===T,bold:i=>(AV.cls.has('open')?L.tests:L.selT)[i]===T});
+  Tbl(['Classification','Keys','Investment','Regulatory','Budget','Market','Cash yield','Overall','Main reason'],(AV.cls.has('open')?L.tests:L.selT).map(t=>[t.cl.n,t.kRange?rg(t.kRange[0],t.kRange[1]):'-',t.inv?rgB(t.inv[0],t.inv[1]):'-',t.dim.reg,t.dim.bud,t.dim.mkt,t.yield!=null&&isFinite(t.yield)?pct(t.yield,1):'-',t.res,t.why]),[.12,.08,.13,.09,.08,.08,.08,.11,.23],{s:7,num:[1,2,6],hl:i=>(AV.cls.has('open')?L.tests:L.selT)[i]===T,bold:i=>(AV.cls.has('open')?L.tests:L.selT)[i]===T});
   Pg('PASS requires the site, budget, comparables and base-case cash flow to work and site-specific legal conditions to be verified; unverified conditions give CONDITIONAL; any unmet mandatory requirement gives FAIL.',{s:8,c:MUTE});
   if(T){// 8 development
    H1('Development recommendation & amenities');const F=L.fp,pr=avProgramme(T,L.con),m0=massFor(P.lo,F.g[0]),m1=massFor(P.hi,F.g[1]);
