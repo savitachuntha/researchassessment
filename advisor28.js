@@ -26,8 +26,13 @@ function advisories(t){const o=[];if(!t||!t.cl)return o;const nz=x=>x!=null&&isF
   if(t.keyFlag)o.push(cut1(t.keyFlag,170));
   if(t.gpkFlag)o.push(cut1(t.gpkFlag.replace(/ \(planning range.*$/,''),170));return o}
 function advFacts(t){if(!t||!t.pb||t.pb[0]==null)return '';return `Payback ${rg(t.pb[0],t.pb[1]??t.pb[0],v=>fmt(v,0))} yrs · cash yield ${t.yield!=null&&isFinite(t.yield)?pct(t.yield,1):'n/a'}`}
-function advBlock(L,t,gF){if(gF||!t||!t.inv)return '';const w=t.adv||advisories(t),f=advFacts(t);if(!f&&!w.length)return '';
-  return `<div class="f3adv"><b>Financial advisories</b> <i>advisory only — they do not change the Budget status</i>${f?`<div class="f3k"><div><small>Returns</small><b>${f}</b></div></div>`:''}${w.length?`<ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>No financial warnings.</p>'}</div>`}
+function advCmp(t){const o=[];if(!t||!t.inv||!t.K||!t.cl)return o;const k=t.cl.key,lo=t.inv[0]/t.K/1e6,hi=t.inv[1]/t.K/1e6;
+  o.push({ok:hi<=k[1],t:`Investment per key ${fmt(lo,1)}–${fmt(hi,1)}M vs ฿${k[0]}–${k[1]}M benchmark`});
+  const g=typeof gpkState==='function'&&t.iv?gpkState(t):null;if(g)o.push({ok:g.st==='within',t:`GFA per key ${fmt(Math.round(g.per))} m² vs ${g.a}–${g.b} m² planning range`});
+  if(t.ops&&!(t.ops.S.base.ebitda>0))o.push({ok:false,t:'Operating revenue does not cover costs at median ADR'});return o}
+function advBlock(L,t,gF){if(gF||!t||!t.inv)return '';const pb=t.pb&&t.pb[0]!=null?rg(t.pb[0],t.pb[1]??t.pb[0],v=>fmt(v,0))+' yrs':'n/a',pw=t.pbMid==null||t.pbMid>20;
+  return `<div class="bkpi"><div class="${pw?'w':''}"><small>Payback</small><b>${pb}</b></div><div><small>Cash yield</small><b>${t.yield!=null&&isFinite(t.yield)?pct(t.yield,1):'n/a'}</b></div></div><ul class="badv">${advCmp(t).map(c=>`<li class="${c.ok?'ok':'w'}"><i>${c.ok?'✓':'!'}</i>${esc(c.t)}</li>`).join('')}</ul>`}
+function advDetail(L,t){if(!t||!t.inv)return '';const w=t.adv||advisories(t);return `<div class="f3adv"><b>Financial advisories</b> <i>advisory only — they do not change the Budget status</i>${w.length?`<ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>No financial warnings.</p>'}</div>`}
 function advLines(L){const t=evalClass(L);if(!t||!t.inv||(L.gate&&L.gate.st==='FAIL'))return [];const w=t.adv||advisories(t),f=advFacts(t);return [f].filter(Boolean).concat(w.length?w:['No financial warnings.'])}
 /* the payback screen is a Budget-section advisory, not a status */
 {const _f=fixesFor;fixesFor=function(L,t){return _f(L,t).filter(x=>x.dim!=='Payback screen')}}
