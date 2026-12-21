@@ -124,14 +124,14 @@ function cumSVG(T){const inv=(T.inv[0]+T.inv[1])/2,N=25,W=460,H=220,r=[AS.ramp[0
   ${[0,5,10,15,20,25].map(y=>`<text x="${X(y)}" y="${H-8}" class="t" text-anchor="middle">yr ${y}</text>`).join('')}<text x="36" y="${Y(-inv)+4}" class="t" text-anchor="end">−${fmt(inv/1e9,2)}bn</text><text x="36" y="${Y(0)+4}" class="t" text-anchor="end">0</text></svg>
   <div class="avleg"><span><i style="background:#B03A2E"></i>conservative</span><span><i style="background:#14213D"></i>base</span><span><i style="background:#2F6B4F"></i>optimistic</span><span>mid-range investment, undiscounted, excl. land</span></div>`}
 function costRows(T){const iv=T.iv,cl=T.cl,K=T.K,B=v=>'฿'+fmt(Math.round(v/1e6))+'M',pm=iv[0].cfa*cl.cost[0],prem=iv[0].hard/pm-1,soft=AS.fees+AS.cont+AS.pre+AS.oth;
-  return [['Gross floor area (GFA)',`${fmt(K)} keys × ${(cl.gpk[0]+cl.gpk[1])/2} m²/key`,fmt(iv[0].gfa)+' m²',fmt(iv[1].gfa)+' m²'],
+  return [['Gross floor area (GFA)',`Facility-programme GFA for ${fmt(K)} keys = ${fmt(iv[1].gfa/K,0)} m² per key all-in (class room-block assumption ${cl.gpk[0]}–${cl.gpk[1]} m² per key)`,fmt(iv[0].gfa)+' m²',fmt(iv[1].gfa)+' m²'],
   ['Construction floor area (CFA)',`GFA × ${AS.cfa}`,fmt(iv[0].cfa)+' m²',fmt(iv[1].cfa)+' m²'],
   ['Construction rate',`Indicative ${cl.n} range, excl. land, FF&E and fees`,'฿'+fmt(cl.cost[0])+'/m²','฿'+fmt(cl.cost[1])+'/m²'],
   ['Construction cost',`CFA × rate × (1 + ${fmt(prem*100,0)}% waterfront${prem*100>AS.wf+.5?' / high-rise':''} premium)`,B(iv[0].hard),B(iv[1].hard)],
   ['Fees, contingency, pre-opening, other',`${AS.fees}% + ${AS.cont}% + ${AS.pre}% + ${AS.oth}% = ${soft}% of construction cost`,B(iv[0].soft),B(iv[1].soft)],
   ['FF&E and OS&E',`${fmt(K)} keys × ฿${cl.ffe[0]}–${cl.ffe[1]}M/key (not in the construction rate)`,B(iv[0].ffe),B(iv[1].ffe)],
   ['Total development investment','Construction + fees etc. + FF&E; land excluded',B(iv[0].tot),B(iv[1].tot)],
-  ['Per key',`Total ÷ keys · cross-check: investor-supplied ฿${cl.key[0]}–${cl.key[1]}M per key — bottom-up is ${iv[1].tot/K/1e6>cl.key[1]*1.05?'above it (cost model is the more conservative)':iv[0].tot/K/1e6<cl.key[0]*.95?'below it':'within it'}`,'฿'+(iv[0].tot/K/1e6).toFixed(1)+'M','฿'+(iv[1].tot/K/1e6).toFixed(1)+'M']]}
+  ['Per key',`Total ÷ keys · cross-check: investor-supplied ฿${cl.key[0]}–${cl.key[1]}M per key — bottom-up ${keyVs(iv[0].tot/K/1e6,iv[1].tot/K/1e6,cl.key)}`,'฿'+(iv[0].tot/K/1e6).toFixed(1)+'M','฿'+(iv[1].tot/K/1e6).toFixed(1)+'M']]}
 const COSTSRC='Sources: construction rates are the investor-supplied indicative ranges, cross-checked against Arcadis Construction Cost Handbook 2026 (Bangkok, Q4 2025); fees, contingency, premiums and FF&E are model assumptions. Each cost is counted once; no cost-per-key figure is added; land is excluded.';
 function costTblHTML(T){return `<h4>Investment build-up · excl. land</h4>${tbl(['Item','Formula / basis','Low case','High case'],costRows(T),[2,3])}<p class="avnote">${COSTSRC}</p>`}
 function x8(L){const T=L.T;if(!T)return sh(8,'Investment & break-even')+avConcl('Not applicable: no feasible development.');
@@ -159,7 +159,7 @@ initReport=function(){
 renderReport=function(){
   const mp=$('#avMap1');if(mp)$('#avpark').appendChild(mp); // keep the live Leaflet map while sections re-render
   const L=runAdvisor();
-  $('#avsum').innerHTML=`<b>${AV.zone} ${ZT[AV.zone]}</b> · ${fmt(AV.land)} m² · ${fmt(AV.front)} m frontage · FAR ${AS.far} · ${roadTxt()} · budget ${budT()}`;
+  $('#avsum').innerHTML=`<b>${AV.zone} ${ZT[AV.zone]}</b> · ${fmt(AV.land)} m² · ${fmt(AV.front)} m frontage · FAR ${fmt(AS.far,2)} · ${roadTxt()} · budget ${budT()}`;
   $('#av1').innerHTML=x1(L);$('#av2').innerHTML=renum(sec1(L),2,'Location & market overview');$('#av3').innerHTML=x3(L);$('#av4').innerHTML=x4(L);$('#av5').innerHTML=x5(L);$('#av6').innerHTML=x6(L);
   $('#av7').innerHTML=L.T?renum(sec5(L),7,'Operating performance'):sh(7,'Operating performance')+avConcl('Not applicable.');$('#av8').innerHTML=x8(L);$('#av9').innerHTML=x9(L);
   $('#avMap1slot').appendChild($('#avMap1'));

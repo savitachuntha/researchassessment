@@ -17,7 +17,7 @@ async function mapPng2(L){const z=AV.zone,sel=selClasses(L),zf=D.zones.features.
   const inZ=CLASSES.filter(k=>hs.some(o=>o.h.mclass===k));x.fillStyle='rgba(255,255,255,.94)';x.fillRect(16,H-58-inZ.length*0,W-32,44);x.font='19px Helvetica, Arial';let lx=30;
   inZ.forEach(k=>{x.fillStyle=CLC[k]==='#DDD6C8'?'#B8AE96':CLC[k];x.beginPath();x.arc(lx+8,H-36,8,0,7);x.fill();x.fillStyle='#14213D';x.font=(sel.has(k)?'600 ':'')+'19px Helvetica, Arial';x.fillText(k,lx+22,H-29);lx+=x.measureText(k).width+54});
   try{return{url:c.toDataURL('image/jpeg',.88),ar:H/W}}catch(e){return null}}
-const stT=s=>({PASS:'PASS',CONDITIONAL:'CONDITIONAL',FAIL:'FAIL',NO:'NOT ELIGIBLE',ASSUMED:'ASSUMED',INPUT:'USER INPUT'})[s]||'n/a';
+const stT=s=>({PASS:'PASS',CONDITIONAL:'CONDITIONAL',FAIL:'FAIL',NO:'NOT ELIGIBLE',ASSUMED:'ASSUMED',INPUT:'USER INPUT','—':'NOT ASSESSED'})[s]||'NOT ASSESSED';
 async function downloadPDF(){
   const btn=$('#pdfbtn');const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing PDF…';
   try{

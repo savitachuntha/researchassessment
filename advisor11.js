@@ -2,7 +2,7 @@
 /* ===== 04 Classification & budget: what the investor must change =====
    Every threshold comes from the model already in use (class minimum keys, programme cost, BMA cl. 90 parking road,
    ≥ 3 priced comparables, the 20-year payback screen). Ranges are recalculated by re-running the envelope. */
-const STW={PASS:['ok','Pass'],CONDITIONAL:['warn','Conditional'],FAIL:['bad','Fail'],'—':['na','n/a']};
+const STW={PASS:['ok','Pass'],CONDITIONAL:['warn','Conditional'],FAIL:['bad','Fail'],'—':['na','Not assessed']};
 function kPhysAt(t,land){const s={land:AV.land};AV.land=land;let k=0;try{const P=physical();k=Math.floor(Math.min(P.gHi/t.cl.gpk[0],P.hi.roomNet/t.rsz.avg))}catch(e){}AV.land=s.land;return k}
 function landFor(t){const need=t.cl.kmin;if(kPhysAt(t,AV.land)>=need)return null;for(let f=1.05;f<=6.01;f+=.05){const a=Math.round(AV.land*f/50)*50;if(kPhysAt(t,a)>=need)return a}return Infinity}
 function zonesFor(cl){return ZONES.filter(z=>exist(HS).filter(h=>h.zone===z&&h.mclass===cl.m&&h.adr!=null).length>=3)}
