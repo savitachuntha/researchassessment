@@ -5,7 +5,7 @@
 const _testClass=testClass;
 testClass=function(c,P){const t=_testClass(c,P);if(t.res==='FAIL'||!t.ops||!t.K)return t;
   try{const con=pickConcept(t,P),F=facProgramme({P,T:t,con}),tower=massFor(P.hi,F.gm).bl.some(b=>b.kind==='tower');
-    t.iv=[investG(t.cl,t.K,F.gm,0,tower),investG(t.cl,t.K,F.gm,1,tower)];t.inv=[t.iv[0].tot,Math.ceil(t.iv[1].tot/1e6-1e-9)*1e6];
+    t.iv=[investG(t.cl,t.K,F.gm,0,tower),investG(t.cl,t.K,F.gm,1,tower)];t.inv=[Math.ceil(t.iv[0].tot/1e6-1e-9)*1e6,Math.ceil(t.iv[1].tot/1e6-1e-9)*1e6];
     const e=t.ops.S.base.ebitda,mid=(t.inv[0]+t.inv[1])/2;t.yield=e/mid;t.pb=[payback(t.inv[0],e),payback(t.inv[1],e)];t.pbMid=payback(mid,e);
     if(AV.budget*1e6<t.inv[0]){t.res='FAIL';t.why=`Budget ${Bbn(AV.budget*1e6)} is below the minimum investment ${Bbn(t.inv[0])} for the proposed ${t.K} keys — Budget Feasibility FAIL.`}}catch(err){}
   return t};

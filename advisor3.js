@@ -52,7 +52,7 @@ const _runAdv=runAdvisor;
 runAdvisor=function(){
   const L=_runAdv(),T=L.T;if(!T)return L;
   const F=facProgramme(L);L.fp=F;const P=L.P,tower=massFor(P.hi,F.gm).bl.some(b=>b.kind==='tower');
-  T.iv=[investG(T.cl,T.K,F.gm,0,tower),investG(T.cl,T.K,F.gm,1,tower)];T.inv=[T.iv[0].tot,Math.ceil(T.iv[1].tot/1e6-1e-9)*1e6];
+  T.iv=[investG(T.cl,T.K,F.gm,0,tower),investG(T.cl,T.K,F.gm,1,tower)];T.inv=[Math.ceil(T.iv[0].tot/1e6-1e-9)*1e6,Math.ceil(T.iv[1].tot/1e6-1e-9)*1e6];
   const e=T.ops.S.base.ebitda;T.pb=[payback(T.inv[0],e),payback(T.inv[1],e)];T.pbMid=payback((T.inv[0]+T.inv[1])/2,e);T.short=Math.max(0,T.inv[1]-AV.budget*1e6);
   const c=(T.conds||[]).filter(x=>!/^budget covers|^payback/.test(x));
   if(AV.budget*1e6<T.inv[0]){T.res='FAIL';T.why=`Budget ${Bbn(AV.budget*1e6)} is below the minimum investment ${Bbn(T.inv[0])} for the proposed ${T.K} keys — Budget Feasibility FAIL; keys, GFA and costs are not reduced to fit.`;T.short=T.inv[0]-AV.budget*1e6}

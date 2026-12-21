@@ -8,7 +8,10 @@ function keyVs(lo,hi,key){const a=key[0],b=key[1];
 function keyBenchTxt(T){return T&&T.inv&&T.K?`฿${fmt(T.inv[0]/T.K/1e6,1)}–${fmt(T.inv[1]/T.K/1e6,1)}M per key ${keyVs(T.inv[0]/T.K/1e6,T.inv[1]/T.K/1e6,T.cl.key)} (฿${T.cl.key[0]}–${T.cl.key[1]}M)`:'—'}
 /* no budget entered: budget feasibility is Not Assessed everywhere, never approved */
 const NA_TXT='Not assessed — no budget entered';
-function markNA(L){if(!L||AV.bset)return L;const f=t=>{if(!t)return;t.dim=t.dim||{};t.dim.bud='—';t.budTxt=NA_TXT;t.short=0};f(L.T);(L.tests||[]).forEach(f);if(L.T)L.T.budNA=true;return L}
+VERD.REQ=['BUDGET REQUIRED','na','Budget required — recommendation withheld'];
+/* cost per key above the benchmark is flagged as a condition */
+function flagKey(t){if(!t||!t.inv||!t.K||!t.cl||!t.cl.key||t._kf)return;t._kf=1;const hi=t.inv[1]/t.K/1e6;if(hi>t.cl.key[1]*1.0001){t.keyFlag=`Investment per key (up to ฿${fmt(hi,1)}M) exceeds the ${t.cl.n} benchmark of ฿${t.cl.key[0]}–${t.cl.key[1]}M`;t.conds=[...(t.conds||[]),t.keyFlag.charAt(0).toLowerCase()+t.keyFlag.slice(1)]}}
+function markNA(L){if(L){flagKey(L.T);(L.tests||[]).forEach(flagKey)}if(!L||AV.bset)return L;const f=t=>{if(!t)return;t.dim=t.dim||{};t.dim.bud='—';t.budTxt=NA_TXT;t.short=0};f(L.T);(L.tests||[]).forEach(f);if(L.T&&L.verdict&&L.verdict!=='FAIL'&&!(L.gate&&L.gate.st==='FAIL')){L.noBud=true;L.verdictRaw=L.verdict;L.verdict='REQ'}return L}
 /* maximum compliant development: reported before a site is rejected */
 function maxDev(L){try{const P=L.P;if(!P)return null;const g=Math.round(P.gHi/100)*100,gpk=Math.min(...CL7.map(c=>c.gpk[0])),k=Math.max(0,Math.floor(Math.min(P.gHi/gpk,P.hi.roomNet?P.hi.roomNet/Math.min(...CL7.map(c=>(c.rsz&&c.rsz.avg)||28)):1e9)));
   return{gfa:g,keys:k,h:P.hHi}}catch(e){return null}}
@@ -30,3 +33,11 @@ function liveRecalc(ev){const t=ev&&ev.target;if(!t||!t.closest||!t.closest('#av
   if(!AV.done)return;clearTimeout(_rt);_rt=setTimeout(()=>{if(badInputs().length)return;try{generate(false)}catch(e){console.error(e)}},350)}
 document.addEventListener('input',liveRecalc);document.addEventListener('change',liveRecalc);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#avq [data-avz]'))setTimeout(()=>liveRecalc({target:document.querySelector('#avq')}),0)});
+
+/* no budget entered: show the required investment range, withhold the final recommendation */
+function reqTxt(L){const T=L.T;return T?`Required investment excl. land: ${rgB(T.inv[0],T.inv[1])} for ${rg(T.kRange[0],T.kRange[1])} keys (${T.cl.n}). Enter an investor budget to receive a final recommendation.`:''}
+{const _b=bannerRH;bannerRH=function(L){if(!L.noBud)return _b(L);return `<small>Final investment recommendation</small><b>Budget required</b><span>${esc(reqTxt(L))}</span><em class="vp">${VERD.REQ[2]}</em><div class="rchips">${statusRow(L)}</div>`}}
+{const _f=tFinal;tFinal=function(L){if(!L.noBud)return _f(L);return `<div class="fin"><span class="avv na">${VERD.REQ[2]}</span><p class="nogo">${esc(reqTxt(L))} Regulatory and market checks are shown independently; the budget check is not assessed.</p></div>`}}
+/* dashboard budget card when no budget is entered */
+{const _rr=renderReport;renderReport=function(){const r=_rr.apply(this,arguments);try{const L=LAST,s=document.querySelector('#dash .f3s[data-k="bud"]');
+  if(s&&L&&L.noBud){const sp=s.querySelector('.csp');if(sp)sp.textContent='Not assessed';const na=s.querySelector('.f3na');if(na)na.textContent=`Not assessed — no budget entered. Required investment excl. land: ${rgB(L.T.inv[0],L.T.inv[1])}.`}}catch(e){console.error(e)}return r}}

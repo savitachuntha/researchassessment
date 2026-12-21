@@ -18,6 +18,6 @@ function recBud(){const el=document.getElementById('av_rec');if(!el)return;blank
   document.querySelectorAll('#avq .qc2 .qck').forEach(l=>{const n=l.querySelector('span');if(!n)return;const id=l.querySelector('[data-cls]')?.dataset.cls,c=CL7.find(x=>x.id===id);n.classList.toggle('isrec',!!(open&&T&&c&&T.cl.id===id))});
   el.classList.add('plain');delete el.dataset.b;
   if(LAST&&!(LAST.gate&&LAST.gate.st==='FAIL')&&T&&T.inv){const k=T.kRange,kt=k[0]===k[1]?k[0]:k[0]+'–'+k[1],lo=Math.round(T.inv[0]/1e6),hi=Math.ceil(T.inv[1]/1e6-1e-9);
-    el.innerHTML=`<div class="rrh">${open?'Recommended investment range':'Investment range'} <em>excl. land</em></div><div class="qck rrr"><span>${esc(T.cl.n)}<b>฿${fmt(lo)}–${fmt(hi)}M</b></span></div>${AV.bset?'':'<div class="rrn">No budget entered — budget not applied</div>'}`;el.style.display='block'}
+    el.innerHTML=`<div class="rrh">${open?'Required investment range':'Investment range'} <em>excl. land</em></div><div class="qck rrr"><span>${esc(T.cl.n)}<b>฿${fmt(lo)}–${fmt(hi)}M</b></span></div>${AV.bset?'':'<div class="rrn">No budget entered — budget not applied</div>'}`;el.style.display='block'}
   else if(open&&LAST&&LAST.stopSel){el.innerHTML='<div class="qck"><span><em>No class passes on this site — see the dashboard</em></span></div>';el.style.display='block'}
   else{el.innerHTML='';el.style.display='none'}}

@@ -976,3 +976,5 @@ img,svg,video,canvas{max-width:100%}
 #av_go:disabled{opacity:.45;cursor:not-allowed}
 #avr[data-cleared]>*{display:none!important}
 #avr[data-cleared]::before{content:"Results cleared — correct the highlighted input to recalculate.";display:block;padding:18px 20px;border:1px solid #E3B3AD;background:#FBEDEA;color:#8C2B22;border-radius:8px;font-size:14px}
+.avv.na,.dtop.rec.na .vp{background:#E9E6DD;color:#4A5468}
+.dtop.rec.na{border-left-color:#8A8F9B}
