@@ -9,10 +9,12 @@ var _inAB=false;
   try{
     AV.bset=false;AV.assumed=false;const L1=_r.apply(this,arguments),T1=L1&&L1.T;
     if(!T1||!T1.inv||!(T1.inv[1]>0)){return L1}
+    const snap=(typeof snapRank==='function')?snapRank(L1):null;
     const id=T1.cl.id,hi=Math.ceil(T1.inv[1]/1e6-1e-9);
     AV.bset=true;AV.assumed=true;AV.budget=hi;
     L=_r.apply(this,arguments);
     if(open&&L&&(!L.T||L.T.cl.id!==id)){FORCEBEST=id;try{L=_r.apply(this,arguments)}finally{FORCEBEST=fb}}
+    if(snap&&L){applyRank(L,snap);L.rank1=snap}
     return L}
   finally{_inAB=false}}}
 {const _s=simRun;simRun=function(B){const w=_inAB;_inAB=true;try{return _s(B)}finally{_inAB=w}}}
