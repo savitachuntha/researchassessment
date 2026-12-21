@@ -36,7 +36,7 @@ const CN=[ // concept library: class range (index into CL7), viable keys, segmen
  {n:'Full-Service',c:[3,5],k:[150,600],seg:['Corporate','MICE','Luxury Leisure'],kw:/full.?service|luxury|five-star|MICE/i,tag:'full-service riverside hotel',mice:1}];
 const MKT={occ:'Bangkok market occupancy 73% (Cushman & Wakefield, Q2 2026) to 76.2% (Knight Frank, 1H 2026)',seg:{Luxury:7010,Upscale:4197,Midscale:2151}}; // Knight Frank 1H 2026 Bangkok segment ADR
 const r10=v=>v==null||isNaN(v)?null:Math.round(v/10)*10,r100=v=>v==null||isNaN(v)?null:Math.round(v/100)*100,r10m=v=>Math.round(v/1e7)*1e7;
-const Bm=v=>v==null||isNaN(v)?'n/a':(v<0?'−':'')+'฿'+fmt(Math.abs(v)/1e6,0)+'M',Bbn=v=>v==null||isNaN(v)?'n/a':v>=1e9?'฿'+fmt(v/1e9,2)+'bn':'฿'+fmt(v/1e6,0)+'M';
+const Bm=v=>v==null||isNaN(v)?'n/a':(v<0?'−':'')+'฿'+fmt(Math.abs(v)/1e6,0)+'M',Bbn=v=>v==null||isNaN(v)?'n/a':'฿'+fmt(v/1e6,0)+'M';
 const rg=(a,b,f=fmt)=>a==null?'n/a':Math.round(a)===Math.round(b)?f(a):f(a)+'–'+f(b);
 const rgB=(a,b)=>Bbn(a)===Bbn(b)?Bbn(a):Bbn(a).replace(/bn$|M$/,'')+'–'+Bbn(b).replace('฿','');
 /* ---------- road rules (MR 33 cl. 2: high-rise ≥23 m or extra-large ≥10,000 m² needs ≥12 m frontage on a public road ≥10 m wide; >30,000 m² needs ≥18 m) ---------- */

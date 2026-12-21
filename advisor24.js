@@ -41,3 +41,7 @@ function reqTxt(L){const T=L.T;return T?`Required investment excl. land: ${rgB(T
 /* dashboard budget card when no budget is entered */
 {const _rr=renderReport;renderReport=function(){const r=_rr.apply(this,arguments);try{const L=LAST,s=document.querySelector('#dash .f3s[data-k="bud"]');
   if(s&&L&&L.noBud){const sp=s.querySelector('.csp');if(sp)sp.textContent='Not assessed';const na=s.querySelector('.f3na');if(na)na.textContent=`Not assessed — no budget entered. Required investment excl. land: ${rgB(L.T.inv[0],L.T.inv[1])}.`}}catch(e){console.error(e)}return r}}
+
+/* regulatory disclaimer: one text for dashboard and PDF */
+var REGDISC='FAR bonuses, height restrictions and development capacity (GFA, floors and keys) are preliminary modelling assumptions, subject to parcel-specific verification with the BMA before any commitment.';
+{const _rd=renderReport;renderReport=function(){const r=_rd.apply(this,arguments);try{const d=document.getElementById('dash');if(d&&!d.querySelector('.regdisc')){const n=document.createElement('div');n.className='regdisc';n.setAttribute('role','note');n.innerHTML='<b>Preliminary assumptions.</b> '+esc(REGDISC);const top=d.querySelector('.dtop');top?top.after(n):d.prepend(n)}}catch(e){console.error(e)}return r}}
