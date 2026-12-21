@@ -37,7 +37,7 @@ function init29(){const q=document.getElementById('avq');if(!q)return;
   document.querySelectorAll('#avq [data-cls]').forEach(x=>{x.checked=!!AV.clsPicked&&AV.cls.has(x.dataset.cls)});
   const sc=document.getElementById('av_cls_s');if(sc&&!AV.clsPicked)sc.textContent='';
   const b=document.getElementById('av_budget');if(b){b.value='';b.readOnly=true;b.tabIndex=-1}
-  const bs=q.querySelector('.qbud');if(bs&&!bs.querySelector('#av_abud')){bs.innerHTML='<div class="qsh">Assumed development budget</div><div class="abud" id="av_abud"></div><div class="qrec" id="av_rec"></div>';if(b){b.style.display='none';bs.appendChild(b)}}
+  const bs=q.querySelector('.qbud');if(bs&&!bs.querySelector('#av_abud')){bs.innerHTML='<div class="qsh">Assumed investment requirement</div><div class="abud" id="av_abud"></div><div class="qrec" id="av_rec"></div>';if(b){b.style.display='none';bs.appendChild(b)}}
   const n=q.querySelector('.qnote');if(n&&!AV.zonePicked)n.textContent='Reference range per key — site-specific investment shown after you choose a zone';
   updateRanges();A29.pend();abud29()}
 {const _q=renderQ;renderQ=function(){const r=_q.apply(this,arguments);try{init29()}catch(e){console.error(e)}return r}}
@@ -45,6 +45,6 @@ document.addEventListener('click',e=>{const z=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const c=e.target&&e.target.matches&&e.target.matches('#avq [data-cls]');if(c&&AV.clsPicked!==undefined){const was=A29.ready();AV.clsPicked=true;after29(was)}},false);
 function after29(was){setTimeout(()=>{try{updateRanges();if(!was&&A29.ready()){generate(false)}A29.pend();abud29()}catch(e){console.error(e)}},0)}
 function abud29(){const el=document.getElementById('av_abud');if(!el)return;const T=LAST&&LAST.T;
-  el.innerHTML=T&&T.inv&&AV.assumed?`<b>฿${fmt(AV.budget)}M</b> excl. land · upper end of the ${esc(T.cl.n)} required range (฿${fmt(Math.round(T.inv[0]/1e6))}–${fmt(Math.ceil(T.inv[1]/1e6-1e-9))}M). <em>Assumed development budget — not confirmed investor funding.</em>`:(A29.ready()&&AV.zonePicked?'No viable scheme on this site, so no budget is assumed.':'Set automatically once a zone and classification are chosen: the upper end of the required investment range (excl. land). This is an assumption, not confirmed investor funding.')}
+  el.innerHTML=T&&T.inv&&AV.assumed?`<b>฿${fmt(AV.budget)}M</b> excl. land · upper end of the ${esc(T.cl.n)} required range (฿${fmt(Math.round(T.inv[0]/1e6))}–${fmt(Math.ceil(T.inv[1]/1e6-1e-9))}M). <em>Assumed investment requirement, not investor funding: the budget gate is not a funding test.</em>`:(A29.ready()&&AV.zonePicked?'No viable scheme on this site, so no budget is assumed.':'Set automatically once a zone and classification are chosen: the upper end of the required investment range (excl. land). It is an assumed investment requirement, not confirmed investor funding, so a Budget pass here is not a funding check.')}
 {const _g2=generate;generate=function(){const r=_g2.apply(this,arguments);try{abud29()}catch(e){}return r}}
 A29.pend();

@@ -112,18 +112,23 @@ function physical(){
   return{z,R,Dp,lo,hi,gLo,gHi,theo:hi.theo,constraint,bands:bandsOf(),her,hLo:lo.h,hHi:hi.h,sLo:lo.st,sHi:hi.st,fail:hi.gfa<300};
 }
 /* ---------- market & ADR ---------- */
+/* Ultra-Luxury is evidence-based: hotels in the Luxury grade priced above twice the Knight Frank Bangkok luxury-segment ADR (฿7,010) form their own class bucket (assumption) */
+const ULT=14000;
+const ckey=h=>h.mclass==='Luxury'&&h.adr!=null&&h.adr>=ULT?'Ultra-Luxury':h.mclass,cidx=k=>k==='Ultra-Luxury'?5.5:CLASSES.indexOf(k);
 function compsADR(z,cl){
-  /* Same-zone evidence only. Direct = same class in the zone. With no direct hotel, the nearest class present in the SAME zone is
-     scaled to the target class by the ratio of citywide class-median ADRs (a class price relationship, not a competitor set). */
-  const ex=exist(HS).filter(h=>h.adr!=null&&h.id!==39),inCls=h=>cl.ultra?false:h.mclass===cl.m,ci=cl.ultra?-.5:CLASSES.indexOf(cl.m);
-  const med=c=>median(ex.filter(h=>h.mclass===c).map(h=>h.adr));
-  let c=ex.filter(h=>h.zone===z&&inCls(h)),sc='zone',adjF=null,srcCls=null,direct=c.length;
+  /* Same-zone evidence only. Direct = same class bucket in the zone. With no direct hotel, the nearest class present in the SAME zone is
+     scaled to the target class by the ratio of citywide class-median ADRs (a class price relationship, not a competitor set), and the
+     scaled ADR is capped at 1.6 × the highest ADR observed in that zone so a proxy never exceeds what the zone's own evidence supports. */
+  const ex=exist(HS).filter(h=>h.adr!=null&&h.id!==39),tk=cl.ultra?'Ultra-Luxury':cl.m,ci=cidx(tk);
+  const med=k=>median(ex.filter(h=>ckey(h)===k).map(h=>h.adr));
+  let c=ex.filter(h=>h.zone===z&&ckey(h)===tk),sc='zone',adjF=null,srcCls=null,direct=c.length,capV=null,nCap=0;
   if(!c.length){
     const here=ex.filter(h=>h.zone===z);
     if(here.length){
-      const cls=[...new Set(here.map(h=>h.mclass))].sort((x,y)=>Math.abs(CLASSES.indexOf(x)-ci)-Math.abs(CLASSES.indexOf(y)-ci)||CLASSES.indexOf(x)-CLASSES.indexOf(y));srcCls=cls[0];
-      const tgt=cl.ultra?median(ex.filter(h=>h.mclass==='Luxury'&&h.adr>=median(ex.filter(x=>x.mclass==='Luxury').map(x=>x.adr))).map(h=>h.adr)):med(cl.m),src=med(srcCls);adjF=tgt/src;
-      c=here.filter(h=>h.mclass===srcCls).map(h=>Object.assign({},h,{adr_raw:h.adr,adjF,adr:Math.round(h.adr*adjF/100)*100,adj:true}));sc='same zone · class-adjusted proxy'}
+      const cls=[...new Set(here.map(ckey))].sort((x,y)=>Math.abs(cidx(x)-ci)-Math.abs(cidx(y)-ci)||cidx(x)-cidx(y));srcCls=cls[0];
+      const tgt=med(tk),src=med(srcCls);adjF=tgt/src;if(!isFinite(adjF)||!(adjF>0))adjF=1;
+      capV=Math.round(1.6*Math.max(...here.map(h=>h.adr))/100)*100;
+      c=here.filter(h=>ckey(h)===srcCls).map(h=>{const raw=Math.round(h.adr*adjF/100)*100,v=Math.min(raw,capV);if(v<raw)nCap++;return Object.assign({},h,{adr_raw:h.adr,adjF,adr:v,adj:true,capped:v<raw})});sc='same zone · class-adjusted proxy'}
   }
   const a=c.map(h=>h.adr).sort((x,y)=>x-y),n=a.length,avg=n?mean(a):null;
   /* data-quality score (0-100): coverage 40 · evidence type 30 · dispersion 20 · class match 10 */
@@ -133,9 +138,9 @@ function compsADR(z,cl){
   const q={score,lvl,parts:{coverage:Math.round(covP),evidence:Math.round(evP),dispersion:Math.round(dsP),match:mtP},cv,direct,proxy:sc!=='zone'};
   /* fewer than 3 hotels: percentiles of 1-2 values cannot show a spread, so Low / High use the workbook's own downside / upside ADR of the same hotels (scaled by the class factor in proxy mode) */
   let p25=quant(a,.25),p75=quant(a,.75),mn=a[0],mx=a[n-1],spreadSrc='percentiles of the comparable ADRs';
-  if(n&&n<3){const f=h=>h.adj?h.adjF:1,lo=c.map(h=>(h.adr_down!=null?h.adr_down*f(h):h.adr)),hi=c.map(h=>(h.adr_up!=null?h.adr_up*f(h):h.adr));
+  if(n&&n<3){const f=h=>h.adj?h.adjF:1,cp=v=>capV!=null?Math.min(v,capV):v,lo=c.map(h=>cp(h.adr_down!=null?h.adr_down*f(h):h.adr)),hi=c.map(h=>cp(h.adr_up!=null?h.adr_up*f(h):h.adr));
     if(lo.some((v,i)=>v<c[i].adr-1)||hi.some((v,i)=>v>c[i].adr+1)){p25=Math.min(median(lo),median(a));p75=Math.max(median(hi),median(a));mn=Math.min(mn,p25);mx=Math.max(mx,p75);spreadSrc='the workbook downside / upside ADR of these hotels (too few hotels for percentiles)'}}
-  return{c,sc,n,q,adjF,srcCls,spreadSrc,p25,med:median(a),p75,avg,min:mn,max:mx,pub:nn(c.map(h=>h.price))};
+  return{c,sc,n,q,adjF,srcCls,capV,nCap,spreadSrc,p25,med:median(a),p75,avg,min:mn,max:mx,pub:nn(c.map(h=>h.price))};
 }
 /* ---------- investment, operations, payback ---------- */
 function invest(cl,K,lvl,tower){ // lvl 0 low, 1 high, .5 mid

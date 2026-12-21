@@ -11,8 +11,7 @@ function marketEvidence(t){const z=AV.zone,cl=t.cl,m=cl.m,ex=exist(HS).filter(h=
   if(A.n<3){st='FAIL';why.push(`Only ${A.n} priced ${m} comparable${A.n===1?'':'s'} in all zones — too few to set an ADR`)}
   else if(t.ops&&!(t.ops.S.base.ebitda>0)){st='FAIL';why.push(`At the comparable median ADR ฿${fmt(r100(A.med))} and ${AS.occ[1]}% occupancy, revenue does not cover operating costs, fees and reserves`)}
   else{
-    if(cl.ultra){st='CONDITIONAL';why.push(`No Ultra-Luxury hotels in the data: ADR proxied from the upper half of Luxury hotels across all zones (${A.n})`)}
-    else if(A.sc!=='zone'){st='CONDITIONAL';{const k=ex.filter(h=>h.adr!=null).length;why.push(`${k?`Only ${k}`:'No'} priced ${m} hotel${k===1?'':'s'} in ${z}: ADR benchmark drawn from ${A.sc} (${A.n} comparables)`)}}
+    if(A.sc!=='zone'){st='CONDITIONAL';{const k=ex.filter(h=>h.adr!=null).length;why.push(`${k?`Only ${k}`:'No'} priced ${m} hotel${k===1?'':'s'} in ${z}: ADR benchmark drawn from ${A.sc} (${A.n} comparables)`)}}
     if(exK>0&&pK/exK>=PIPE_SHARE){st='CONDITIONAL';why.push(`Identified ${m} pipeline in ${z} adds ${fmt(pK)} keys — ${pct(pK/exK)} of existing same-class supply (${fmt(exK)} keys)`)}
     else if(exK===0&&pK>0){st='CONDITIONAL';why.push(`${fmt(pK)} pipeline ${m} keys would be the first of this class in ${z}`)}
   }

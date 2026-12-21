@@ -995,3 +995,6 @@ img,svg,video,canvas{max-width:100%}
 .whyrec.top{margin:10px 0;padding:12px 16px;border:1px solid #D8E0E6;border-left:3px solid #C9A24A;background:#FBF9F3;border-radius:8px;font-size:13.5px}.whyrec.top b{font-size:14px}
 .exl{display:block;margin:4px 0 0;font-size:10.5px;color:#8A97A3;letter-spacing:.01em}.exl.top{margin:-4px 0 8px;text-align:right}.bkpi+.exl{margin-top:-2px}
 .whyrec ul{margin:6px 0 4px 18px;padding:0;line-height:1.55}.whyrec li{margin:1px 0}
+.herCmp{margin:12px 0;padding:12px 14px;border:2px solid #b9822f;border-radius:10px;background:#fffaf0}
+.herCmp>b{display:block;font-size:15px}.herCmp .hs{display:block;font-size:12px;color:#6b5a3a;margin:2px 0 8px}
+.herCmp table{width:100%}.herCmp th:first-child{text-align:left;font-weight:600}
