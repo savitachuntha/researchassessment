@@ -222,7 +222,7 @@ let LAST=null;
 function runAdvisor(){
   const P=physical(),sel=AV.cls.has('open')?CL7:CL7.filter(c=>AV.cls.has(c.id));
   const tests=CL7.map(c=>testClass(c,P)),selT=tests.filter(t=>sel.includes(t.cl));
-  const fnd=t=>!!(t.inv&&AV.budget*1e6>=Math.ceil(t.inv[1]/1e6-1e-9)*1e6),rank=a=>a.filter(t=>t.res!=='FAIL').sort((x,y)=>(x.res==='PASS'?0:1)-(y.res==='PASS'?0:1)||(fnd(x)?0:1)-(fnd(y)?0:1)||riskScore(y)-riskScore(x));
+  const fnd=t=>!!(t.inv&&AV.budget*1e6>=Math.ceil(t.inv[1]/1e6-1e-9)*1e6),rank=a=>a.filter(t=>t.res!=='FAIL').sort((x,y)=>(fnd(x)?0:1)-(fnd(y)?0:1)||riskScore(y)-riskScore(x));
   let best=rank(selT)[0],alt=null;if(typeof FORCEBEST!=='undefined'&&FORCEBEST){const f=selT.find(t=>t.cl.id===FORCEBEST&&t.res!=='FAIL');if(f)best=f}if(!best){alt=rank(tests)[0];}
   const T=best||alt;let con=null,prog=null,fac=null,rv=null;
   if(T){con=pickConcept(T,P);prog=avProgramme(T,con);fac=facilities(T,con,P);rv=riverView(P,T)}
