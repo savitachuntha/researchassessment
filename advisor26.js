@@ -11,7 +11,7 @@ AV.heritage=AV.heritage||'unv';
   if(m==='yes'){P.hi=P.lo;P.hHi=P.hLo;P.sHi=P.sLo;P.gHi=Math.min(P.theo,P.lo.gfa);P.gLo=Math.min(P.gLo,P.gHi);P.envCap=Math.min(P.envCap??P.gHi,P.lo.gfa);P.constraint=(P.constraint||'')+' Confirmed heritage control: the scheme is capped at 16 m.'}
   return P}}
 function regWhy(L){const P=L.P,R=P.R,w=[];if(!P||P.fail)return w;
-  if(R.none)w.push('No direct public road: legal vehicle access must be registered and the hotel stays under 23 m (BMA cl. 90).');
+  if(R.none)w.push('No direct public road: approval cannot be concluded until legal vehicle access (registered easement / right-of-way) is secured; until then the hotel is limited to 23 m (BMA cl. 90) and the result is not a pass.');
   else if(R.w<6&&R.w>=3.5)w.push(`Public road ${fmt(R.w,1)} m is under 6 m: rooms are capped so parking stays under 15 spaces (BMA cl. 90).`);
   if(P.z==='Z2'){
     if(P.her&&P.herMode==='yes')w.push(`Heritage control confirmed for this parcel: height capped at 16 m (${fmt(P.hLo,0)} m used); the exact limit still needs Fine Arts Department confirmation.`);

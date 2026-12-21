@@ -8,7 +8,8 @@
 const PIPE_SHARE=.25;
 function marketEvidence(t){const z=AV.zone,cl=t.cl,m=cl.m,ex=exist(HS).filter(h=>h.zone===z&&h.mclass===m),exK=sum(ex.map(h=>h.keys||0)),
   pipe=HS.filter(h=>h.zone===z&&h.mclass===m&&!isEx(h)&&pipeOK(h)),pK=sum(pipe.map(h=>h.keys||0)),A=t.adr,why=[];let st='PASS';
-  if(A.n<3){st='FAIL';why.push(`Only ${A.n} priced ${m} comparable${A.n===1?'':'s'} in all zones — too few to set an ADR`)}
+  if(cl.ultra&&A.n>=1&&A.med<ULT){st='FAIL';why.push(`Evidence does not support Ultra-Luxury rates in ${z}: the best available ADR benchmark is ฿${fmt(r100(A.med))}, below the ฿${fmt(ULT)} Ultra-Luxury threshold (${A.n} priced hotel${A.n===1?'':'s'}, ${A.sc==='zone'?'same zone':'class-adjusted proxy'})`)}
+  else if(A.n<3){st='FAIL';why.push(`Only ${A.n} priced ${m} comparable${A.n===1?'':'s'} in all zones — too few to set an ADR`)}
   else if(t.ops&&!(t.ops.S.base.ebitda>0)){st='FAIL';why.push(`At the comparable median ADR ฿${fmt(r100(A.med))} and ${AS.occ[1]}% occupancy, revenue does not cover operating costs, fees and reserves`)}
   else{
     if(A.sc!=='zone'){st='CONDITIONAL';{const k=ex.filter(h=>h.adr!=null).length;why.push(`${k?`Only ${k}`:'No'} priced ${m} hotel${k===1?'':'s'} in ${z}: ADR benchmark drawn from ${A.sc} (${A.n} comparables)`)}}

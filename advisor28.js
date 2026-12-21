@@ -8,7 +8,7 @@ const cut1=(x,n=150)=>{x=String(x||'').replace(/\s+/g,' ').trim();const i=x.sear
 function regReason(L,t){const P=L.P,R=P.R,G=L.gate;
   if(G&&G.st==='FAIL')return cut1(L.limit);
   if(t.dim.reg==='FAIL')return cut1(t.why);
-  if(R.none)return 'No direct public road: legal vehicle access must be registered (BMA cl. 90).';
+  if(R.none)return 'No direct public road: legal vehicle access (registered easement / right-of-way) is not secured, so the project cannot be treated as passing (BMA cl. 90).';
   if(P.z==='Z2'&&P.her)return P.herMode==='yes'?'Heritage control confirmed: height capped at 16 m; exact limit to verify with the Fine Arts Department.':`Heritage unverified and the unrestricted scheme is ${fmt(P.hHi,0)} m, above the 16 m cap; a 16 m alternative is shown.`;
   if(L.park&&!L.park.ok)return `Parking (${L.park.n} spaces) exceeds the basement allowance.`;
   if(R.w>=3.5&&R.w<6)return `Public road ${fmt(R.w,1)} m is under 6 m: rooms are capped to stay under 15 parking spaces.`;
@@ -46,7 +46,7 @@ function advLines(L){const t=evalClass(L);if(!t||!t.inv||(L.gate&&L.gate.st==='F
     delete t.dim.fin;
     t.adv=advisories(t);t.conds=(t.conds||[]).filter(x=>!ADV_RE.test(x));
     const ds=['reg','bud','mkt'].filter(k=>t.dim[k]&&t.dim[k]!=='—'),worst=ds.reduce((a,k)=>RK[t.dim[k]]>RK[a]?t.dim[k]:a,'PASS');
-    if(t.res!=='FAIL')t.res=worst==='FAIL'&&!ds.some(k=>t.dim[k]==='FAIL'&&k!=='mkt')?'CONDITIONAL':worst;
+    if(t.res!=='FAIL')t.res=worst==='FAIL'&&!t.ultraNo&&!ds.some(k=>t.dim[k]==='FAIL'&&k!=='mkt')?'CONDITIONAL':worst;
     t.reasons={};ds.forEach(k=>{if(t.dim[k]!=='PASS')t.reasons[k]=k==='reg'?regReason(L,t):k==='bud'?budReason(L,t):mktReason(L,t)});
     const first=['FAIL','CONDITIONAL'].map(s=>ds.find(k=>t.dim[k]===s)).find(Boolean);t.why=first?t.reasons[first]:'Fits the site, budget and market.'});
   const T=L.T;if(T&&!gateFail&&!L.alt&&L.verdict!=='REQ'&&L.verdict!=='FAIL'&&(L.verdict==='PASS'||L.verdict==='CONDITIONAL'))L.verdict=T.res==='FAIL'?'FAIL':T.res;
