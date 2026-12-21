@@ -10,7 +10,7 @@ function gpkState(t){const per=t.iv[1].gfa/t.K,a=t.cl.gpk[0],b=t.cl.gpk[1];retur
 function gpkTxt(t){const g=gpkState(t);return `Facility-programme GFA ${fmt(Math.round(t.iv[1].gfa))} m² for ${fmt(t.K)} keys = ${fmt(Math.round(g.per))} m² per key all-in (rooms, facilities, circulation, back-of-house). ${t.cl.n} planning assumption ${g.a}–${g.b} m² per key: programme is ${g.st==='within'?'within it':g.st+' it'}`}
 function keyBenchTxt(T){return T&&T.inv&&T.K?`฿${fmt(T.inv[0]/T.K/1e6,1)}–${fmt(T.inv[1]/T.K/1e6,1)}M per key ${keyVs(T.inv[0]/T.K/1e6,T.inv[1]/T.K/1e6,T.cl.key)} (฿${T.cl.key[0]}–${T.cl.key[1]}M)`:'—'}
 /* no budget entered: budget feasibility is Not Assessed everywhere, never approved */
-const NA_TXT='Not assessed — no budget entered';
+const NA_TXT='Not assessed — no viable scheme, so no budget is assumed';
 VERD.REQ=['BUDGET REQUIRED','na','Budget required — recommendation withheld'];
 /* cost per key above the benchmark is flagged as a condition */
 function flagKey(t){if(!t||!t.inv||!t.K||!t.cl||!t.cl.key||t._kf)return;t._kf=1;const hi=t.inv[1]/t.K/1e6;if(hi>t.cl.key[1]){t.keyFlag=`Investment per key (up to ฿${fmt(hi,1)}M) exceeds the ${t.cl.n} benchmark of ฿${t.cl.key[0]}–${t.cl.key[1]}M`;t.conds=[...(t.conds||[]),t.keyFlag.charAt(0).toLowerCase()+t.keyFlag.slice(1)]}
@@ -44,7 +44,7 @@ function reqTxt(L){const T=L.T;return T?`Required investment excl. land: ${rgB(T
 {const _f=tFinal;tFinal=function(L){if(!L.noBud)return _f(L);return `<div class="fin"><span class="avv na">${VERD.REQ[2]}</span><p class="nogo">${esc(reqTxt(L))} Regulatory and market checks are shown independently; the budget check is not assessed.</p></div>`}}
 /* dashboard budget card when no budget is entered */
 {const _rr=renderReport;renderReport=function(){const r=_rr.apply(this,arguments);try{const L=LAST,s=document.querySelector('#dash .f3s[data-k="bud"]');
-  if(s&&L&&L.noBud){const sp=s.querySelector('.csp');if(sp)sp.textContent='Not assessed';const na=s.querySelector('.f3na');if(na)na.textContent=`Not assessed — no budget entered. Required investment excl. land: ${rgB(L.T.inv[0],L.T.inv[1])}.`}}catch(e){console.error(e)}return r}}
+  if(s&&L&&L.noBud){const sp=s.querySelector('.csp');if(sp)sp.textContent='Not assessed';const na=s.querySelector('.f3na');if(na)na.textContent=`Not assessed — no assumed budget. Required investment excl. land: ${rgB(L.T.inv[0],L.T.inv[1])}.`}}catch(e){console.error(e)}return r}}
 
 /* regulatory disclaimer: one text for dashboard and PDF */
 var REGDISC='FAR bonuses, height restrictions and development capacity (GFA, floors and keys) are preliminary modelling assumptions, subject to parcel-specific verification with the BMA before any commitment.';

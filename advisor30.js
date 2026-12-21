@@ -4,18 +4,18 @@
 const WHYL={dem:'proven demand and price evidence',comp:'lower same-class competition',gap:'more room in the zone’s supply mix',site:'site fit',fin:'financial return (cash yield and payback)'};
 function snapRank(L){if(!L||!L.tests)return null;const sup=zoneSupply(AV.zone),out={};
   L.tests.forEach(t=>{try{riskScore(t)}catch(e){}if(!t||!t.cl||t.cs==null)return;const S=sup[t.cl.m]||{n:0};
-    out[t.cl.id]={id:t.cl.id,n:t.cl.n,res:t.res,cs:t.cs,parts:Object.assign({},t.csParts),y:t.yield,pb:t.pbMid,hotels:S.n,viable:t.res!=='FAIL'&&!!t.inv}});
+    out[t.cl.id]={id:t.cl.id,n:t.cl.n,res:t.res,cs:t.cs,parts:Object.assign({},t.csParts),y:t.yield,pb:t.pb?t.pb.slice():null,hotels:S.n,viable:t.res!=='FAIL'&&!!t.inv}});
   return out}
 function applyRank(L,snap){const f=t=>{const s=t&&t.cl&&snap[t.cl.id];if(s){t.cs=s.cs;t.csParts=Object.assign({},s.parts)}};(L.tests||[]).forEach(f);f(L.T)}
 function whyRec(L){const T=L&&L.T,S=L&&L.rank1;if(!T||!S||!S[T.cl.id])return null;
   const me=S[T.cl.id],pool=Object.values(S).filter(o=>o.viable).sort((a,b)=>b.cs-a.cs),m=pool.length,rank=pool.findIndex(o=>o.id===me.id)+1,R=pool.find(o=>o.id!==me.id),open=AV.cls.has('open');
-  const P=v=>v!=null&&isFinite(v)?(v*100).toFixed(1)+'%':'n/a',Y=o=>o.pb!=null&&isFinite(o.pb)&&o.pb>0?Math.round(o.pb)+' yrs':'no payback',z=AV.zone;
-  if(!R)return[`${me.n} is the only class that passes the feasibility gates in ${z} on this site, so no ranking trade-off arises.`];
+  const P=v=>v!=null&&isFinite(v)?(v*100).toFixed(1)+'%':'n/a',Y=o=>o.pb&&o.pb[0]!=null?rg(o.pb[0],o.pb[1]??o.pb[0],v=>fmt(v,0))+' yrs':'not recovered',z=AV.zone;
+  if(!R)return[`${me.n} is the only class that is feasible on this site in ${z}, so no ranking trade-off arises.`];
   const top=R.cs>me.cs?R:null,ref=top||R,mg=Math.abs(me.cs-ref.cs),near=mg<3;
   const d=Object.keys(CSW).map(k=>[k,CSW[k]*(me.parts[k]-ref.parts[k])*100]),adv=d.filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,2),trd=d.filter(x=>x[1]<=-1).sort((a,b)=>a[1]-b[1]).slice(0,2);
   const det=k=>k==='comp'?` (${me.hotels} existing ${me.n} hotel${me.hotels===1?'':'s'} in ${z} against ${ref.hotels} ${ref.n})`:'';
-  const s1=open||rank===1?`${me.n} ranks first of the ${m} classes that pass the gates in ${z}, scoring ${me.cs.toFixed(1)} against ${ref.n} at ${ref.cs.toFixed(1)}${near?' — a near tie':''}.`
-    :`You selected ${me.n}; of the ${m} classes that pass the gates in ${z} it ranks ${rank} on the five-criteria score, and ${ref.n} ranks highest.`;
+  const s1=open||rank===1?`${me.n} ranks first of the ${m} classes that are feasible without a budget cap in ${z}, scoring ${me.cs.toFixed(1)} against ${ref.n} at ${ref.cs.toFixed(1)}${near?' — a near tie':''}.`
+    :`You selected ${me.n}; of the ${m} classes that are feasible without a budget cap in ${z} it ranks ${rank} on the five-criteria score, and ${ref.n} ranks highest.`;
   const s2=adv.length?`It scores higher on ${adv.map(x=>WHYL[x[0]]+det(x[0])).join(' and ')}.`:`No single criterion clearly separates it from ${ref.n}.`;
   const yhi=ref.y!=null&&me.y!=null&&ref.y>me.y;
   const s3=trd.length||yhi?`The trade-off: ${ref.n} is stronger on ${[...new Set([...(yhi?['fin']:[]),...trd.map(x=>x[0])])].map(k=>k==='fin'?`financial return (cash yield ${P(ref.y)} vs ${P(me.y)}, payback ${Y(ref)} vs ${Y(me)})`:WHYL[k]).join(' and ')}, but financial return carries 30% of the score while competition and market gap together carry 30%${near?'; the margin is small, so a different weighting could reverse the order and both are viable':''}.`
@@ -24,3 +24,6 @@ function whyRec(L){const T=L&&L.T,S=L&&L.rank1;if(!T||!S||!S[T.cl.id])return nul
 function whyLines(L){return whyRec(L)||[]}
 {const _rr=renderReport;renderReport=function(){const r=_rr.apply(this,arguments);try{const w=whyRec(LAST),d=document.querySelector('#dash .dtop');
   if(w&&d&&!document.querySelector('#dash .whyrec'))d.insertAdjacentHTML('afterend',`<div class="gdd whyrec top"><b>Why this recommendation?</b><p>${w.map(esc).join(' ')}</p><small>Scores weight demand 20, competition 15, market gap 15, site fit 20 and financial return 30 (assumptions). Ranked on every class before the assumed budget is set.</small></div>`)}catch(e){console.error(e)}return r}}
+
+/* the 'strongest alternative' shown in tables and the report is the runner-up of the same unconstrained ranking */
+{const _ru=runnerUp;runnerUp=function(L){const S=L&&L.rank1;if(S&&L.T&&S[L.T.cl.id]){const o=Object.values(S).filter(x=>x.viable&&x.id!==L.T.cl.id).sort((a,b)=>b.cs-a.cs)[0];if(o){const t=(L.tests||[]).find(x=>x.cl.id===o.id&&x.yield!=null&&x.inv);if(t)return t}}return _ru(L)}}

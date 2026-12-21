@@ -855,13 +855,13 @@ table.cmp2 td.n,table.cmp2 th.n{text-align:right;padding-right:18px}
 .cdt{margin-top:8px}
 /* ===== v12: room types & sizes ===== */
 .rmx{display:flex;flex-direction:column;gap:8px}
-.rmbar{display:flex;gap:4px;height:38px}.rmbar span{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}.rmbar b{font:800 15px var(--sans)}.rmbar em{font:600 11.5px var(--sans);font-style:normal;opacity:.9}
+.rmbar{display:flex;gap:4px;height:38px}.rmbar span{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:6px;color:#fff;min-width:0;overflow:hidden;white-space:nowrap}.rmbar b{font:800 13px var(--sans)}.rmbar em{font:600 11.5px var(--sans);font-style:normal;opacity:.9}
 .rmb2{width:100%}.rmb2 td{padding:7px 6px;vertical-align:middle}.rmb2 td small{display:block;color:#6B7280;font-size:11.5px}.rmb2 th{font-size:11px}
 .rmb2 td:first-child{white-space:nowrap}.rmd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
 .rmg{font:800 clamp(20px,1.9vw,27px) var(--sans);color:#B8892B;white-space:nowrap}
 .rvs{font:700 14px var(--sans);color:#14213D}.rvs.up{color:#B8892B}.rvs.dn{color:#C0392B}
 .rmdt{margin-top:0}
-.rmbar em{display:none}.rmbar b{font-size:16px}
+.rmbar em{display:none}.rmbar b{font-size:13px}
 .qrec{padding:8px 12px}.qrec .rb2 b{font-size:24px!important;margin:0}.qrec .rb2 i{font-size:12px}
 /* ===== v13: data confidence, market signals, clickable ADR ===== */
 .dcf{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--sans);color:#3B4558;background:#F1EEE6;border-radius:999px;padding:3px 10px}.dcf i{width:8px;height:8px;border-radius:50%;background:#9AA3B2}.dcf.ok i{background:#2F9E5B}.dcf.warn i{background:#E0A21E}.dcf.bad i{background:#C0392B}
@@ -993,3 +993,4 @@ img,svg,video,canvas{max-width:100%}
 #avq.pend #av_rec,#avq.pend #av_rsum,#avq.pend #av_far2{display:none!important}
 .whyrec p{margin:6px 0 4px;line-height:1.5}.whyrec small{color:#6B7B88;font-size:11.5px}
 .whyrec.top{margin:10px 0;padding:12px 16px;border:1px solid #D8E0E6;border-left:3px solid #C9A24A;background:#FBF9F3;border-radius:8px;font-size:13.5px}.whyrec.top b{font-size:14px}
+.exl{display:block;margin:4px 0 0;font-size:10.5px;color:#8A97A3;letter-spacing:.01em}.exl.top{margin:-4px 0 8px;text-align:right}.bkpi+.exl{margin-top:-2px}
