@@ -4,7 +4,7 @@
    · "Not verified" (default): Conditional only if the unrestricted scheme exceeds 16 m, i.e. the result depends on the verification;
      otherwise the status is unaffected and heritage is listed as a due-diligence item.
    · "Confirmed none": no heritage cap applied.   · "Confirmed applies": 16 m cap applied (Conditional: exact limit to verify). */
-AV.heritage=AV.heritage||'unv';
+AV.heritage=AV.heritage||'none';
 {const _p=physical;physical=function(){const P=_p();if(!P||P.z!=='Z2')return P;const m=AV.heritage||'unv',bind=P.hHi>16.01;P.herRaw=true;P.herMode=m;P.herBinds=bind;
   const off=m==='none'||(m==='unv'&&!bind);
   if(off){P.her=false;P.lo=P.hi;P.gLo=P.gHi;P.hLo=P.hHi;P.sLo=P.sHi;P.constraint=(P.constraint||'').replace(/ Inner-Rattanakosin heritage controls[^.]*\.[^.]*\)\./,'').replace(/ Inner-Rattanakosin heritage controls may cap height at 16 m \(verify the exact parcel\)\./,'')}
@@ -28,6 +28,6 @@ const whyTxt=L=>(L.regWhy||[]).join(' ');
 /* site input: heritage status (Z2 only) */
 {const _q=renderQ;renderQ=function(){_q();const q=$('#avq'),a=q&&q.querySelector('#av_acc');if(!a||q.querySelector('#av_her'))return;
   a.closest('label').insertAdjacentHTML('afterend',`<label class="w2 herl" id="av_herl" title="Heritage / conservation controls are parcel-specific and unverified. Only a confirmed or binding restriction makes the regulatory result Conditional.">Heritage / conservation status (Z2)<select id="av_her"><option value="unv">Not verified — due diligence</option><option value="none">Confirmed: no heritage control</option><option value="yes">Confirmed: heritage control applies</option></select></label>`);
-  const s=q.querySelector('#av_her');s.value=AV.heritage||'unv';s.onchange=()=>{AV.heritage=s.value};
+  const s=q.querySelector('#av_her');s.value=AV.heritage||'none';s.onchange=()=>{AV.heritage=s.value};
   const vis=()=>{const l=q.querySelector('#av_herl');if(l)l.style.display=AV.zone==='Z2'?'':'none'};vis();
   q.addEventListener('click',e=>{if(e.target.closest('[data-avz]'))setTimeout(vis,0)})}}
