@@ -70,7 +70,7 @@ renderQ=function(){
   $('#av_rf').oninput=e=>{let v=+e.target.value;if(e.target.value===''){AV.roadFront=null;AV.rfAuto=true;info();return}if(isNaN(v))return;AV.rfAuto=v>=AV.front;if(v>AV.front){v=AV.front;info(`<span class="err">Road frontage cannot exceed the ${fmt(AV.front)} m plot width (rectangular plot, road on the rear boundary).</span>`)}else info();AV.roadFront=v};
   $('#av_rf').onchange=e=>{if(+e.target.value>AV.front)e.target.value=AV.front};
   $('#av_roadW').oninput=e=>{const v=e.target.value;if(v!==''&&+v>=0){AV.roadW=+v;info()}};
-  $('#av_acc').onchange=e=>{const on=e.target.checked;AV.road=on?'set':'none';AV.access=on;['#av_roadW','#av_rf'].forEach(i=>{$(i).disabled=!on;if(on&&$(i).value==='')$(i).value=i==='#av_rf'?Math.min(AV.front,AV.roadFront??AV.front):AV.roadW||''});if(on&&AV.roadW==='')AV.roadW=+$('#av_roadW').value||0;info()};
+  $('#av_acc').onchange=e=>{const on=e.target.checked;AV.road=on?'set':'none';AV.access=on;['#av_roadW','#av_rf'].forEach(i=>{const e=$(i);if(!on){if(e.value!=='')AV._keep=AV._keep||{},AV._keep[i]=e.value;e.value='';e.disabled=true;e.placeholder='no road access'}else{e.disabled=false;e.placeholder=i==='#av_rf'?'= width':'';const k=AV._keep&&AV._keep[i];e.value=k!=null?k:(i==='#av_rf'?Math.min(AV.front,AV.roadFront??AV.front):AV.roadW||'')}});if(on&&AV.roadW==='')AV.roadW=+$('#av_roadW').value||0;info()};
   $('#av_far').oninput=e=>{const v=+e.target.value;if(v>0){AS.far=v;info();const m=$('#s09 .avin[data-k="far"]');if(m)m.value=v}};
   $('#av_budget').oninput=e=>{const v=+e.target.value;if(!isNaN(v)&&v>=0)AV.budget=v};
   
