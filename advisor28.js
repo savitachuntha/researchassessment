@@ -40,8 +40,8 @@ function advLines(L){const t=evalClass(L);if(!t||!t.inv||(L.gate&&L.gate.st==='F
   L.tests.concat(L.T&&!L.tests.includes(L.T)?[L.T]:[]).forEach(t=>{if(!t||!t.dim||gateFail)return;
     /* financial results never act as a gate: market status comes from market evidence only */
     const A=t.adr,opF=!!(t.ops&&!(t.ops.S.base.ebitda>0));
-    if(t.mkt&&t.dim.mkt==='FAIL'&&opF&&A&&A.n>=1&&t.mkt.sig){const sg=t.mkt.sig,w=sg.filter(x=>x.s==='weak').length,g=sg.filter(x=>x.s==='good').length;t.dim.mkt=(w>=2||(w===1&&g===0)||t.cl.ultra||A.sc!=='zone')?'CONDITIONAL':'PASS';t.mkt.st=t.dim.mkt;t.mkt.why=t.mkt.why.filter(x=>!/does not cover operating costs/.test(x))}
-    if(t.mkt&&t.dim.mkt==='PASS'&&A&&(A.sc!=='zone')){t.dim.mkt='CONDITIONAL';t.mkt.st='CONDITIONAL'}
+    if(t.mkt&&t.dim.mkt==='FAIL'&&opF&&A&&A.n>=1&&t.mkt.sig){const sg=t.mkt.sig,w=sg.filter(x=>x.s==='weak').length,g=sg.filter(x=>x.s==='good').length;t.dim.mkt=(w>=2||(w===1&&g===0)||t.cl.ultra||A.proxy)?'CONDITIONAL':'PASS';t.mkt.st=t.dim.mkt;t.mkt.why=t.mkt.why.filter(x=>!/does not cover operating costs/.test(x))}
+    if(t.mkt&&t.dim.mkt==='PASS'&&A&&A.proxy){t.dim.mkt='CONDITIONAL';t.mkt.st='CONDITIONAL'}
     if(t===L.T&&L.park&&!L.park.ok&&t.dim.reg==='PASS')t.dim.reg='CONDITIONAL';
     delete t.dim.fin;
     t.adv=advisories(t);t.conds=(t.conds||[]).filter(x=>!ADV_RE.test(x));

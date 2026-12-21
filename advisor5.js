@@ -4,7 +4,7 @@
 /* ---------- projected ADR = market benchmark × room-size factor (elasticity 0.3, ±8% cap — assumption) ---------- */
 const _ops=ops;
 ops=function(cl,K,adr){const o=_ops(cl,K,adr);o.f=1;o.mkt=adr;return o}; // projected ADR = comparable P25 / median / P75 — no unsupported adjustment factor
-function riskScore(t){if(!t.yield||!isFinite(t.yield))return -1;return t.yield*(t.adr.sc==='zone'?1:.85)*(t.inv&&AV.budget*1e6>=t.inv[1]?1:.9)*(t.pbMid!=null&&t.pbMid<=15?1.05:1)}
+function riskScore(t){if(!t.yield||!isFinite(t.yield))return -1;return t.yield*(t.adr.proxy?.85:1)*(t.inv&&AV.budget*1e6>=t.inv[1]?1:.9)*(t.pbMid!=null&&t.pbMid<=15?1.05:1)}
 /* ---------- parking: MR 7 (B.E. 2517), Bangkok — 1 space per 5 hotel rooms, function rooms 1 per 10 m² (secondary source; verify) ---------- */
 function parkingOf(L){const T=L.T;if(!T||!L.fp)return null;const fn=sum(L.fp.rows.filter(r=>/ballroom|meeting/i.test(r.n)).map(r=>(r.lo+r.hi)/2));
   const n=Math.ceil(T.K/5)+Math.ceil(fn/10),area=n*30,allow=L.fp.gm*(AS.cfa-1);return{n,area,allow,ok:area<=allow}}
@@ -16,7 +16,7 @@ runAdvisor=function(){
     const phys=/Site holds|No buildable|floor area/.test(t.why||'');
     const reg=phys?'FAIL':(R.none||P.her)?'CONDITIONAL':'PASS';
     const bud=t.res==='FAIL'&&/Budget|budget|more than the budget/.test(t.why||'')?'FAIL':!t.inv?'—':AV.budget*1e6<t.inv[1]?'CONDITIONAL':'PASS';
-    const mkt=t.adr.n<3||(t.ops&&!(t.ops.S.base.ebitda>0))?'FAIL':!t.ops?'—':(t.adr.sc!=='zone'||t.pbMid==null||t.pbMid>20)?'CONDITIONAL':'PASS';
+    const mkt=t.adr.n<3||(t.ops&&!(t.ops.S.base.ebitda>0))?'FAIL':!t.ops?'—':(t.adr.proxy||t.pbMid==null||t.pbMid>20)?'CONDITIONAL':'PASS';
     t.dim={reg,bud,mkt};
   });
   L.park=parkingOf(L);

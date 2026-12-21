@@ -17,7 +17,7 @@ function csScores(g){const ts=Object.values(g||_TS).filter(t=>t&&t.cl);if(!ts.le
   const zi=(()=>{let w=0,sm=0;HS.filter(h=>h.zone===AV.zone&&h.id!==39).forEach(h=>{const ix=CLASSES.indexOf(h.mclass);if(ix>=0){const k=Math.max(1,+h.keys||0);w+=k;sm+=ix*k}});return w?sm/w:null})();
   ts.forEach(t=>{const m=t.cl.m,S=sup[m]||{n:0,keys:0,pn:0,pk:0},ci=CLASSES.indexOf(m),adj=[ci-1,ci+1].map(i=>CLASSES[i]).filter(Boolean).reduce((a,x)=>a+(sup[x]?sup[x].n:0),0);
     /* demand: how many same-zone price observations back this class + proven neighbouring classes */
-    const dem=.6*Math.min(1,(t.adr.n||0)/4)*(t.adr.sc==='zone'?1:.7)+.4*Math.min(1,(S.n+adj/2)/4);
+    const dem=.6*Math.min(1,(t.adr.n||0)/4)*(t.adr.proxy?.7:t.adr.expanded?.9:1)+.4*Math.min(1,(S.n+adj/2)/4);
     /* competition: existing same-class hotels in the zone */
     const comp=1-Math.min(1,S.n/6);
     /* market gap: share of zone supply (existing + pipeline keys) below the best-served class; a class nobody serves yet is not scored above unproven demand */
